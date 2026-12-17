@@ -41,3 +41,4 @@ google-services.json
 **/.cxx/
 **/.tmp/
 /mobile/tmp/
+/native/sqlite/*/e_sqlite3.dll

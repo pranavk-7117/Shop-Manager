@@ -19,3 +19,13 @@ The current Android build is an [internal test APK](artifacts/GarmentManager-And
 [Signed Windows updates and hosting](docs/UPDATES.md)
 
 [Supabase setup for the desktop and mobile backend](supabase/README.md)
+## Desktop dependencies for a fresh checkout
+
+Restore desktop/GarmentManager/packages.config with NuGet into packages at the repository root. The main desktop project targets .NET Framework 4.8. Obtain the SQLite 3.54.1 Windows DLL archives from sqlite.org. Extract sqlite3.dll from each archive, verify the SHA-256 below and place it at the matching path.
+
+| Destination | SQLite DLL SHA-256 |
+| --- | --- |
+| native/sqlite/x64/e_sqlite3.dll | 4b59d3cded9dc1608544160f3b4b10ac974c6ac0d6ffc23064e5f4c8dbd05aea |
+| native/sqlite/x86/e_sqlite3.dll | bcdd589d95be8ff0fe38e3e610ed585d8bf6393ad69224e7ef6adbbb9bf913e2 |
+
+The separate Windows 7 sample build used a legacy SQLite provider. The main build still requires the newer framework. Keep the shop PC on the tested demo until the production build is verified there.
