@@ -1,0 +1,881 @@
+﻿<Window x:Class="GarmentManager.MainWindow" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" Title="Garment Manager" Height="690" Width="1080" FontFamily="Segoe UI" FontSize="13" Foreground="#21374A" UseLayoutRounding="True" MinHeight="500" MinWidth="800" WindowStartupLocation="CenterScreen" Background="#F4F6FA" PreviewKeyDown="WindowShortcut">
+  <Window.Resources>
+    <Style TargetType="Button">
+      <Setter Property="Background" Value="#EFF3FA"/><Setter Property="Foreground" Value="#153B57"/>
+      <Setter Property="BorderBrush" Value="Transparent"/><Setter Property="BorderThickness" Value="1"/>
+      <Setter Property="Padding" Value="12,6"/><Setter Property="Margin" Value="3"/>
+      <Setter Property="MinHeight" Value="34"/><Setter Property="FontWeight" Value="SemiBold"/>
+      <Setter Property="Template"><Setter.Value>
+        <ControlTemplate TargetType="Button">
+          <Border x:Name="Box" CornerRadius="5" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}" VerticalAlignment="Center" RecognizesAccessKey="True"/>
+          </Border>
+          <ControlTemplate.Triggers>
+            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="#527FE2"/></Trigger>
+            <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Box" Property="BorderBrush" Value="#5988EE"/></Trigger>
+            <Trigger Property="IsPressed" Value="True"><Setter TargetName="Box" Property="Opacity" Value=".78"/></Trigger>
+            <Trigger Property="IsEnabled" Value="False"><Setter TargetName="Box" Property="Opacity" Value=".52"/></Trigger>
+          </ControlTemplate.Triggers>
+        </ControlTemplate>
+      </Setter.Value></Setter>
+    </Style>
+    <Style x:Key="Menu" TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+      <Setter Property="Background" Value="Transparent"/><Setter Property="Foreground" Value="#48566E"/>
+      <Setter Property="MinHeight" Value="42"/><Setter Property="FontSize" Value="14"/><Setter Property="Padding" Value="10,6"/>
+      <Style.Triggers>
+        <DataTrigger Binding="{Binding Tag.Visibility,RelativeSource={RelativeSource Self}}" Value="Visible">
+          <Setter Property="Background" Value="#EAF1FF"/><Setter Property="Foreground" Value="#184CBC"/>
+        </DataTrigger>
+      </Style.Triggers>
+    </Style>
+    <Style TargetType="TextBox">
+      <Setter Property="Padding" Value="6,4"/><Setter Property="VerticalContentAlignment" Value="Center"/>
+      <Setter Property="BorderBrush" Value="#AABCC9"/><Setter Property="MinHeight" Value="30"/>
+      <Style.Triggers><Trigger Property="IsKeyboardFocused" Value="True"><Setter Property="BorderBrush" Value="#2459CF"/></Trigger></Style.Triggers>
+    </Style>
+    <Style TargetType="PasswordBox"><Setter Property="Padding" Value="6,4"/><Setter Property="BorderBrush" Value="#AABCC9"/><Setter Property="MinHeight" Value="30"/></Style>
+    <Style TargetType="ComboBox"><Setter Property="MinHeight" Value="30"/><Setter Property="VerticalContentAlignment" Value="Center"/></Style>
+    <Style x:Key="EditablePrice" TargetType="TextBlock">
+      <Setter Property="Background" Value="#F0F5FF"/><Setter Property="Foreground" Value="#1E4DA9"/><Setter Property="TextAlignment" Value="Center"/>
+      <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Padding" Value="4,1"/>
+      <Setter Property="ToolTip" Value="Double-click to edit"/>
+    </Style>
+    <Style x:Key="OptionalText" TargetType="TextBlock">
+      <Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger></Style.Triggers>
+    </Style>
+    <Style x:Key="PayOption" TargetType="ListBoxItem">
+      <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="ListBoxItem">
+        <Border x:Name="Tile" Padding="14,8" CornerRadius="5" Margin="2" Background="White" BorderBrush="#D4DEEE" BorderThickness="1">
+          <ContentPresenter HorizontalAlignment="Center"/>
+        </Border>
+        <ControlTemplate.Triggers>
+          <Trigger Property="IsSelected" Value="True">
+            <Setter TargetName="Tile" Property="Background" Value="#EDF3FF"/>
+            <Setter TargetName="Tile" Property="BorderBrush" Value="#2459CF"/>
+            <Setter Property="Foreground" Value="#194AB4"/><Setter Property="FontWeight" Value="Bold"/>
+          </Trigger>
+          <Trigger Property="IsKeyboardFocused" Value="True"><Setter TargetName="Tile" Property="BorderBrush" Value="#122846"/></Trigger>
+        </ControlTemplate.Triggers>
+      </ControlTemplate></Setter.Value></Setter>
+    </Style>
+    <Style TargetType="DataGrid">
+      <Setter Property="AlternatingRowBackground" Value="#FFFFFF"/><Setter Property="Background" Value="#FFFFFF"/>
+      <Setter Property="BorderBrush" Value="#D4DFE7"/><Setter Property="HorizontalGridLinesBrush" Value="#E1E9EF"/>
+      <Setter Property="MinRowHeight" Value="31"/><Setter Property="ColumnHeaderHeight" Value="33"/>
+      <Setter Property="ColumnHeaderStyle"><Setter.Value><Style TargetType="DataGridColumnHeader">
+        <Setter Property="Background" Value="#F2F5FA"/><Setter Property="Foreground" Value="#23455A"/>
+        <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Padding" Value="5,3"/>
+      </Style></Setter.Value></Setter>
+      <Setter Property="CellStyle"><Setter.Value><Style TargetType="DataGridCell">
+        <Setter Property="Padding" Value="4,1"/><Setter Property="VerticalContentAlignment" Value="Center"/>
+        <Setter Property="Template"><Setter.Value><ControlTemplate TargetType="DataGridCell">
+          <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="1" Padding="{TemplateBinding Padding}"><ContentPresenter VerticalAlignment="Center"/></Border>
+        </ControlTemplate></Setter.Value></Setter>
+      </Style></Setter.Value></Setter>
+    </Style>
+  </Window.Resources>
+  <Grid x:Name="Workspace" Background="#F4F6FA">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="180"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+    <Border Background="White" BorderBrush="#E1E7F0" BorderThickness="0,0,1,0">
+      <ScrollViewer VerticalScrollBarVisibility="Auto">
+      <StackPanel Margin="8,18,8,12">
+        <StackPanel Orientation="Horizontal" Margin="7,0,0,22">
+          <Border Width="34" Height="34" Background="#2459CF" CornerRadius="9">
+            <Path Stroke="White" StrokeThickness="1.6" StrokeLineJoin="Round" HorizontalAlignment="Center" VerticalAlignment="Center" Data="M9,6 C8,1 15,1 15,5 C15,8 12,8 12,10 L1,17 L1,19 L23,19 L23,17 L12,10"/>
+          </Border>
+          <StackPanel Margin="8,0,0,0">
+            <TextBlock Text="Sanjay D. S." Foreground="#162746" FontSize="16" FontWeight="Bold"/>
+            <TextBlock Text="Garment Manager" FontSize="11" Foreground="#62718A"/>
+          </StackPanel>
+        </StackPanel>
+        <TextBlock Text="WORKSPACE" FontWeight="SemiBold" FontSize="10" Margin="13,5,0,7" Foreground="#697995" Visibility="{Binding Visibility,ElementName=HomeNav}"/>
+        <Button x:Name="HomeNav" Style="{StaticResource Menu}" Tag="{Binding ElementName=HomePanel}" Click="ShowHome_Click" Visibility="Collapsed" HorizontalContentAlignment="Left" AutomationProperties.Name="Home">
+          <StackPanel Orientation="Horizontal">
+            <Path Width="17" Height="17" Stretch="Uniform" Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" StrokeLineJoin="Round" Data="M2,9 L10,2 18,9 18,18 12,18 12,12 8,12 8,18 2,18Z"/>
+            <TextBlock Text="Home" Margin="11,0,0,0"/>
+          </StackPanel>
+        </Button>
+        <Button x:Name="BillingNav" Style="{StaticResource Menu}" Tag="{Binding ElementName=BillingPanel}" Click="ShowBilling_Click" Visibility="Collapsed" HorizontalContentAlignment="Left" AutomationProperties.Name="Billing">
+          <StackPanel Orientation="Horizontal">
+            <Path Width="17" Height="17" Stretch="Uniform" Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" StrokeLineJoin="Round" Data="M3,2 L17,2 17,18 14,16 10,18 6,16 3,18Z M6,6 H14 M6,10 H14"/>
+            <TextBlock Text="Billing" Margin="11,0,0,0"/>
+          </StackPanel>
+        </Button>
+        <Button x:Name="ReturnsNav" Style="{StaticResource Menu}" Tag="{Binding ElementName=ReturnsPanel}" Click="ShowReturns_Click" Visibility="Collapsed" HorizontalContentAlignment="Left" AutomationProperties.Name="Returns">
+          <StackPanel Orientation="Horizontal">
+            <Path Width="17" Height="17" Stretch="Uniform" Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" StrokeLineJoin="Round" Data="M8,3 L2,9 8,15 M2,9 H12 Q18,9 18,15 V18"/>
+            <TextBlock Text="Returns" Margin="11,0,0,0"/>
+          </StackPanel>
+        </Button>
+        <Button x:Name="ProductsNav" Style="{StaticResource Menu}" Tag="{Binding ElementName=InventoryPanel}" Click="ShowProducts_Click" Visibility="Collapsed" HorizontalContentAlignment="Left" AutomationProperties.Name="Inventory">
+          <StackPanel Orientation="Horizontal">
+            <Path Width="17" Height="17" Stretch="Uniform" Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" StrokeLineJoin="Round" Data="M2,6 L10,2 18,6 18,15 10,19 2,15Z M2,6 L10,10 18,6 M10,10 V19 M6,4 L14,8"/>
+            <TextBlock Text="Inventory" Margin="11,0,0,0"/>
+          </StackPanel>
+        </Button>
+        <Button x:Name="AnalyticsNav" Style="{StaticResource Menu}" Tag="{Binding ElementName=AnalyticsPanel}" Click="ShowAnalytics_Click" Visibility="Collapsed" HorizontalContentAlignment="Left" AutomationProperties.Name="Reports">
+          <StackPanel Orientation="Horizontal">
+            <Path Width="17" Height="17" Stretch="Uniform" Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" StrokeLineJoin="Round" Data="M2,2 V18 H19 M6,14 V10 M11,14 V4 M16,14 V7"/>
+            <TextBlock Text="Reports" Margin="11,0,0,0"/>
+          </StackPanel>
+        </Button>
+        <Button x:Name="EmployeesNav" Style="{StaticResource Menu}" Tag="{Binding ElementName=EmployeesPanel}" Click="ShowEmployees_Click" Visibility="Collapsed" HorizontalContentAlignment="Left" AutomationProperties.Name="Team">
+          <StackPanel Orientation="Horizontal">
+            <Path Width="17" Height="17" Stretch="Uniform" Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" StrokeLineJoin="Round" Data="M2,18 Q2,11 8,11 Q14,11 14,18 M5,6 A3,3 0 1 1 11,6 A3,3 0 1 1 5,6 M14,4 Q20,7 14,10 M15,12 Q19,13 19,18"/>
+            <TextBlock Text="Team" Margin="11,0,0,0"/>
+          </StackPanel>
+        </Button>
+        <Button x:Name="SignOutNav" Style="{StaticResource Menu}" Click="Logout_Click" Visibility="Collapsed" Margin="3,15,3,0" HorizontalContentAlignment="Left" AutomationProperties.Name="Sign out">
+          <StackPanel Orientation="Horizontal">
+            <Path Width="17" Height="17" Stretch="Uniform" Stroke="{Binding Foreground,RelativeSource={RelativeSource AncestorType=Button}}" StrokeThickness="1.6" StrokeLineJoin="Round" Data="M10,2 H3 V18 H10 M8,10 H19 M14,5 L19,10 14,15"/>
+            <TextBlock Text="Sign out" Margin="11,0,0,0"/>
+          </StackPanel>
+        </Button>
+      </StackPanel>
+      </ScrollViewer>
+    </Border>
+    <Grid Grid.Column="1" Margin="16,14">
+      <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+      <DockPanel Margin="2,0,2,10">
+        <Button x:Name="StockAlert" DockPanel.Dock="Right" Visibility="Collapsed" Background="#FFF0DB" Foreground="#8A460B" Click="StockAlert_Click" Padding="9,2" MinHeight="28" Margin="6,0"/>
+        <Button DockPanel.Dock="Right" Content="✦  Assistant" Click="Assistant_Click" Padding="9,2" Margin="8,0,0,0" MinHeight="28"/>
+        <Button x:Name="LanguageButton" DockPanel.Dock="Right" Content="हिन्दी" Click="Language_Click" Margin="8,0,0,0" Padding="10,2" MinHeight="28" Background="White" BorderBrush="#DAE2F0"/>
+        <Border DockPanel.Dock="Right" CornerRadius="12" MaxWidth="300" Background="#DEF4E9" Padding="10,5" VerticalAlignment="Center">
+          <TextBlock x:Name="DatabaseStatus" Text="Opening local database…" Foreground="#125C55" TextWrapping="Wrap" FontWeight="SemiBold"/>
+        </Border>
+        <TextBlock x:Name="AccountHeader" Text="Shop access" Foreground="#465775" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+      </DockPanel>
+      <Border Grid.Row="1" Background="White" CornerRadius="10" Padding="16" BorderBrush="#DCE4EB" BorderThickness="1">
+        <Grid>
+          <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/></Grid.RowDefinitions>
+          <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Visibility="{Binding Visibility, ElementName=SetupPanel}">
+          <StackPanel x:Name="SetupPanel" MaxWidth="420" Margin="10,12" VerticalAlignment="Center" Visibility="Collapsed">
+            <TextBlock Text="Set up your shop" FontSize="23" FontWeight="SemiBold" Foreground="#17324D" />
+            <TextBlock Text="This one-time setup creates the first local administrator. No default password is installed." Margin="0,8,0,18" Foreground="#52697A" TextWrapping="Wrap" />
+            <TextBlock x:Name="AuthStatus" Margin="0,0,0,10" Foreground="#435363" TextWrapping="Wrap" />
+            <TextBlock Text="Username" /><TextBox x:Name="SetupUsername" Text="admin" MaxLength="48" Margin="0,4,0,10" />
+            <TextBlock Text="Display name" /><TextBox x:Name="SetupDisplayName" MaxLength="100" Margin="0,4,0,10" />
+            <TextBlock Text="Password (10 characters minimum)" /><PasswordBox x:Name="SetupPassword" Margin="0,4,0,10" />
+            <TextBlock Text="Confirm password" /><PasswordBox x:Name="SetupPasswordConfirm" Margin="0,4,0,12" />
+            <Button Content="Create administrator" Click="CreateAdmin_Click" HorizontalAlignment="Left" Background="#2459CF" Foreground="White" />
+          </StackPanel></ScrollViewer>
+
+          <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" Visibility="{Binding Visibility, ElementName=LoginPanel}">
+          <StackPanel x:Name="LoginPanel" MaxWidth="420" Margin="10,12" VerticalAlignment="Center" Visibility="Collapsed">
+            <TextBlock Text="Sign in" FontSize="23" FontWeight="SemiBold" Foreground="#17324D" />
+            <TextBlock Text="Enter your password or cashier PIN to continue." Margin="0,8,0,18" Foreground="#52697A" />
+            <TextBlock x:Name="LoginStatus" Margin="0,0,0,10" Foreground="#435363" TextWrapping="Wrap" />
+            <TextBlock Text="Account" /><ComboBox x:Name="LoginUsername" MinHeight="36" SelectionChanged="AccountChanged" Margin="0,4,0,10" />
+            <TextBlock Text="Password" /><PasswordBox x:Name="LoginPassword" KeyDown="SignInKeyDown" Margin="0,4,0,10" />
+            <Button Content="Sign in" Click="LoginPassword_Click" HorizontalAlignment="Left" Background="#2459CF" Foreground="White" />
+            <Expander Header="Use cashier PIN instead" Margin="0,12,0,0"><StackPanel><TextBlock Text="Cashier PIN" Margin="0,10,0,0" /><PasswordBox x:Name="LoginPin" KeyDown="SignInKeyDown" MaxLength="8" Margin="0,4,0,8" />
+            <Button Content="Sign in with PIN" Click="LoginPin_Click" HorizontalAlignment="Left" /></StackPanel></Expander>
+          </StackPanel></ScrollViewer>
+
+          <ScrollViewer x:Name="HomePanel" Grid.Row="1" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+            <TextBlock x:Name="SignedInAs" Visibility="Collapsed"/>
+            <StackPanel x:Name="AdminToday" Visibility="Collapsed" Margin="0,0,0,18">
+              <DockPanel Margin="0,0,0,12">
+                <Button DockPanel.Dock="Right" Content="Refresh" Click="ShowHome_Click"/>
+                <TextBlock Text="Today" FontSize="23" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                <TextBlock x:Name="TodayDate" Margin="12,0" Foreground="#596C86" VerticalAlignment="Center"/>
+              </DockPanel>
+              <Border Background="#F0F5FF" Padding="10" CornerRadius="8" Margin="0,0,0,10">
+                <StackPanel>
+                  <DockPanel><Button DockPanel.Dock="Right" Content="+ New expense" Click="NewQuickExpense" Background="#2459CF" Foreground="White"/>
+                    <TextBlock Text="Quick expenses" FontWeight="SemiBold" FontSize="17" VerticalAlignment="Center"/></DockPanel>
+                  <TextBlock Text="Click an amount to record it immediately. Tea asks for the amount." Foreground="#466283" TextWrapping="Wrap"/><WrapPanel Name="QuickExpenses"/>
+                  <TextBlock Name="QuickExpenseStatus" TextWrapping="Wrap"/>
+                </StackPanel>
+              </Border>
+
+              <UniformGrid Columns="3">
+                <Border CornerRadius="8" Margin="0,0,8,0" Padding="13" Background="#DFEEFF">
+                  <StackPanel><TextBlock Text="Net sales" Foreground="#344665" FontWeight="SemiBold"/>
+                    <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left"><TextBlock x:Name="TodaySales" Text="…" Margin="0,4,0,0" FontWeight="Bold" FontSize="22"/></Viewbox>
+                  </StackPanel>
+                </Border>
+                <Border CornerRadius="8" Margin="0,0,8,0" Padding="13" Background="#DEF5EF">
+                  <StackPanel><TextBlock Text="Bills" Foreground="#344665" FontWeight="SemiBold"/>
+                    <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left"><TextBlock x:Name="TodayBills" Text="…" Margin="0,4,0,0" FontWeight="Bold" FontSize="22"/></Viewbox>
+                  </StackPanel>
+                </Border>
+                <Border CornerRadius="8" Margin="0,0,8,0" Padding="13" Background="#FFF1CE">
+                  <StackPanel><TextBlock Text="Expenses" Foreground="#344665" FontWeight="SemiBold"/>
+                    <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left"><TextBlock x:Name="TodayExpenses" Text="…" Margin="0,4,0,0" FontWeight="Bold" FontSize="22"/></Viewbox>
+                  </StackPanel>
+                </Border>
+              </UniformGrid>
+            </StackPanel>
+            <TextBlock Text="Quick actions" FontSize="18" FontWeight="SemiBold" Margin="0,0,0,8"/>
+            <WrapPanel>
+              <Button Content="Open billing   F2" Click="ShowBilling_Click" Background="#2459CF" Foreground="White"/>
+              <Button Content="Returns &amp; exchanges" Click="ShowReturns_Click"/>
+              <Button Content="Products &amp; stock" Click="ShowProducts_Click" Visibility="{Binding Visibility, ElementName=ProductsNav}"/>
+            </WrapPanel>
+            <StackPanel x:Name="AdminToolsPanel" Visibility="Collapsed" Margin="0,24,0,0">
+              <TextBlock Text="Shop settings" FontWeight="SemiBold" FontSize="18" Margin="0,0,0,12"/>
+              <Expander Header="Add a cashier" BorderThickness="0" Background="#F1F5FC" Padding="10"><StackPanel Margin="10">
+              <TextBlock x:Name="CashierStatus" Margin="0,6,0,8" Foreground="#435363" TextWrapping="Wrap" />
+              <TextBlock Text="Username" /><TextBox x:Name="CashierUsername" MaxLength="48" Margin="0,4,0,8" />
+              <TextBlock Text="Display name" /><TextBox x:Name="CashierDisplayName" MaxLength="100" Margin="0,4,0,8" />
+              <TextBlock Text="Cashier password" /><PasswordBox x:Name="CashierPassword" MaxLength="256" Margin="0,4,0,8" />
+              <TextBlock Text="Confirm password" /><PasswordBox x:Name="CashierPasswordConfirm" MaxLength="256" Margin="0,4,0,8" />
+              <TextBlock Text="Optional PIN (4 to 8 digits)" /><PasswordBox x:Name="CashierPin" MaxLength="8" Margin="0,4,0,10" />
+              <Button Content="Create cashier" Click="CreateCashier_Click" HorizontalAlignment="Left" />
+              </StackPanel></Expander>
+              <Border Height="8"/>
+              <Expander x:Name="UpdatePane" Header="Software updates" BorderThickness="0" Background="#F1F5FC" Padding="10" Margin="0,0,0,8">
+                <StackPanel Margin="10">
+                  <TextBlock x:Name="UpdateStatus" TextWrapping="Wrap" Margin="0,0,0,8"/>
+                  <WrapPanel>
+                    <Button x:Name="CheckUpdate" Content="Check for updates" Click="CheckUpdate_Click"/>
+                    <Button x:Name="InstallUpdate" Content="Update now" Click="InstallUpdate_Click" Visibility="Collapsed" Background="#2459CF" Foreground="White"/>
+                    <Button x:Name="LaterUpdate" Content="Remind me later" Click="LaterUpdate_Click" Visibility="Collapsed"/>
+                  </WrapPanel>
+                  <Expander Header="Update server" BorderThickness="0">
+                    <StackPanel><TextBlock Text="HTTPS folder for signed releases" Margin="0,6"/>
+                      <TextBox x:Name="UpdateHost" MaxLength="512"/>
+                      <Button Content="Save and check" HorizontalAlignment="Left" Click="SaveUpdateHost_Click"/>
+                    </StackPanel>
+                  </Expander>
+                </StackPanel>
+              </Expander>
+              <Expander Header="Backups and recovery" BorderThickness="0" Background="#F1F5FC" Padding="10"><StackPanel Margin="10">
+              <TextBlock Text="Save a verified backup or restore a previous one. A safety copy is made before restoring." Margin="0,5,0,8" Foreground="#52697A" TextWrapping="Wrap" />
+              <TextBlock x:Name="DatabaseBackupStatus" Margin="0,0,0,8" Foreground="#435363" TextWrapping="Wrap" />
+              <WrapPanel>
+                <Button Content="Back up database" Click="BackupDatabase_Click" />
+                <Button Content="Restore database" Click="RestoreDatabase_Click" Margin="8,0,0,0" />
+              </WrapPanel>
+              </StackPanel></Expander>
+              <Border Height="8"/>
+              <Expander Header="Cloud connection" BorderThickness="0" Background="#F1F5FC" Padding="10"><StackPanel Margin="10">
+              <TextBlock Text="Configure the hosted API. HTTPS is required; billing stays local if the connection is unavailable." Margin="0,5,0,8" Foreground="#52697A" TextWrapping="Wrap" />
+              <TextBlock x:Name="CloudConnectionStatus" Margin="0,0,0,8" Foreground="#435363" TextWrapping="Wrap" />
+              <TextBlock Text="HTTPS API address" /><TextBox x:Name="CloudServerAddress" MaxLength="300" Margin="0,4,0,8" />
+              <TextBlock Text="Cloud store ID (UUID)" /><TextBox x:Name="CloudStoreId" MaxLength="36" Margin="0,4,0,8" />
+              <TextBlock Text="Cloud administrator username" /><TextBox x:Name="CloudUsername" MaxLength="48" Margin="0,4,0,8" />
+              <TextBlock Text="Cloud administrator password" /><PasswordBox x:Name="CloudPassword" MaxLength="256" Margin="0,4,0,8" />
+              <WrapPanel>
+                <Button Content="Sign in and enable sync" Click="CloudLogin_Click" />
+                <Button Content="Sync now" Click="CloudSyncNow_Click" Margin="8,0,0,0" />
+              </WrapPanel>
+              </StackPanel></Expander>
+            </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+          <Grid x:Name="BillingPanel" Grid.Row="1" Visibility="Collapsed">
+            <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/></Grid.RowDefinitions>
+            <DockPanel Margin="0,0,0,10">
+              <Button x:Name="HistoryToggle" DockPanel.Dock="Right" Click="ToggleHistory_Click" Content="Recent bills" Margin="0"/>
+              <TextBlock x:Name="BillHeading" Text="New bill" FontSize="23" FontWeight="SemiBold" VerticalAlignment="Center"/>
+            </DockPanel>
+            <ScrollViewer Grid.Row="1" x:Name="HistoryView" VerticalScrollBarVisibility="Auto" Visibility="Collapsed">
+              <StackPanel>
+              <WrapPanel>
+                
+                <Button Content="Refresh" Click="RefreshSalesHistory_Click" />
+                <Button Content="Previous" Click="PreviousSalesPage_Click" />
+                <TextBlock x:Name="SalesHistoryPageStatus" VerticalAlignment="Center" Margin="6,0" Foreground="#52697A" />
+                <Button Content="Next" Click="NextSalesPage_Click" />
+              </WrapPanel>
+              <DataGrid PreviewMouseLeftButtonDown="MultiTick" IsSynchronizedWithCurrentItem="False" x:Name="SalesHistoryGrid" Height="245" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" SelectionChanged="SalesHistoryGrid_SelectionChanged" HeadersVisibility="Column" GridLinesVisibility="Horizontal">
+                <DataGrid.Columns>
+                  <DataGridTemplateColumn Header="✓" Width="34" MinWidth="34" IsReadOnly="True" CanUserReorder="False"><DataGridTemplateColumn.CellTemplate><DataTemplate>
+                    <CheckBox HorizontalAlignment="Center" Focusable="False" IsHitTestVisible="False" IsChecked="{Binding IsSelected,RelativeSource={RelativeSource AncestorType=DataGridRow},Mode=OneWay}"/>
+                  </DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+                  <DataGridTextColumn Header="Bill number" Binding="{Binding BillNumber}" Width="180" />
+                  <DataGridTextColumn Header="Date/time (UTC)" Binding="{Binding CreatedUtc}" Width="170" />
+                  <DataGridTextColumn Header="Cashier" MinWidth="112" Binding="{Binding CashierName}" Width="*" />
+                  <DataGridTextColumn Header="Payment" Binding="{Binding PaymentLabel}" Width="80" />
+                  <DataGridTextColumn Header="Total" Binding="{Binding Total}" Width="85" />
+                </DataGrid.Columns>
+              </DataGrid>
+              <TextBlock x:Name="SaleDetailsStatus" Margin="4,6,4,12" Foreground="#435363" TextWrapping="Wrap" />
+              </StackPanel>
+            </ScrollViewer>
+            <Grid Grid.Row="1" x:Name="ActiveBill">
+              <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition/><RowDefinition Height="Auto"/></Grid.RowDefinitions>
+              <StackPanel>
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                  <TextBox x:Name="BillingBarcode" Height="42" Padding="37,4,42,4" FontSize="15" BorderBrush="#A5BBE5" AutomationProperties.Name="Sale barcode" MaxLength="64" KeyDown="BillingBarcode_KeyDown"/>
+                  <Path IsHitTestVisible="False" Stroke="#345CA0" StrokeThickness="1.7" HorizontalAlignment="Left" Margin="12,0" VerticalAlignment="Center" Data="M0,0 V16 M4,0 V16 M6,0 V16 M10,0 V16 M15,0 V16 M18,0 V16"/>
+                  <TextBlock IsHitTestVisible="False" Margin="39,0,0,0" Foreground="#637590" VerticalAlignment="Center" Text="Scan barcode • Enter to pay">
+                    <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding Text,ElementName=BillingBarcode}" Value=""><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+                  </TextBlock>
+                  <Border IsHitTestVisible="False" HorizontalAlignment="Right" VerticalAlignment="Center" Background="#EEF2F8" CornerRadius="3" Margin="8" Padding="6,2"><TextBlock Text="F2" Foreground="#495D80" FontWeight="SemiBold" FontSize="12"/></Border>
+                  <Button Grid.Column="1" Content="Add item" Background="#E9F0FF" Foreground="#1649BB" Padding="21,6" Margin="8,0,0,0" Click="AddBillingBarcode_Click"/>
+                </Grid>
+                <TextBlock x:Name="BillingStatus" Margin="1,4,1,5" Foreground="#476181" TextWrapping="Wrap" MaxHeight="39" ToolTip="{Binding Text,RelativeSource={RelativeSource Self}}"/>
+              </StackPanel>
+              <Grid Grid.Row="1">
+              <DataGrid PreviewMouseLeftButtonDown="MultiTick" IsSynchronizedWithCurrentItem="False" x:Name="BillingCartGrid" SizeChanged="FitCart" RowHeight="47" CanUserDeleteRows="False" CanUserReorderColumns="False" FontSize="14" BorderThickness="0" AutoGenerateColumns="False" IsReadOnly="False" CanUserAddRows="False" SelectionMode="Extended" SelectionUnit="FullRow" CellEditEnding="BillingCartGrid_CellEditEnding" HeadersVisibility="Column" GridLinesVisibility="Horizontal">
+                <DataGrid.Columns>
+                  <DataGridTemplateColumn Header="✓" Width="34" MinWidth="34" IsReadOnly="True" CanUserReorder="False"><DataGridTemplateColumn.CellTemplate><DataTemplate>
+                    <CheckBox HorizontalAlignment="Center" Focusable="False" IsHitTestVisible="False" IsChecked="{Binding IsSelected,RelativeSource={RelativeSource AncestorType=DataGridRow},Mode=OneWay}"/>
+                  </DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+                  <DataGridTemplateColumn Header="Item" MinWidth="140" Width="*" IsReadOnly="True" SortMemberPath="ProductName">
+                    <DataGridTemplateColumn.CellTemplate><DataTemplate>
+                      <StackPanel Margin="4,0">
+                        <TextBlock Text="{Binding ProductName}" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                        <TextBlock FontSize="12" TextTrimming="CharacterEllipsis"><Run Text="{Binding Size,Mode=OneWay}"/><Run Text="  /  "/><Run Text="{Binding Colour,Mode=OneWay}"/></TextBlock>
+                      </StackPanel>
+                    </DataTemplate></DataGridTemplateColumn.CellTemplate>
+                  </DataGridTemplateColumn>
+                  <DataGridTextColumn Header="Qty" ElementStyle="{StaticResource EditablePrice}" Binding="{Binding Quantity, UpdateSourceTrigger=PropertyChanged}" Width="62" />
+                  <DataGridTextColumn Header="Price (₹)" ElementStyle="{StaticResource EditablePrice}" Binding="{Binding FinalUnitPrice, UpdateSourceTrigger=PropertyChanged}" Width="94" />
+                  <DataGridTextColumn Header="Amount (₹)" Binding="{Binding LineTotal}" IsReadOnly="True" Width="111">
+                    <DataGridTextColumn.ElementStyle><Style TargetType="TextBlock">
+                      <Setter Property="FontWeight" Value="SemiBold"/><Setter Property="Margin" Value="6,0,0,0"/>
+                    </Style></DataGridTextColumn.ElementStyle>
+                  </DataGridTextColumn>
+                </DataGrid.Columns>
+              </DataGrid>
+                <TextBlock Text="Scan the first item to start a bill" Foreground="#65768C" FontSize="15" VerticalAlignment="Center" HorizontalAlignment="Center" Margin="0,32,0,0" IsHitTestVisible="False">
+                  <TextBlock.Style><Style TargetType="TextBlock"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers><DataTrigger Binding="{Binding HasItems,ElementName=BillingCartGrid}" Value="False"><Setter Property="Visibility" Value="Visible"/></DataTrigger></Style.Triggers></Style></TextBlock.Style>
+                </TextBlock>
+              </Grid>
+              <StackPanel Grid.Row="2">
+                <DockPanel Margin="0,1,0,2">
+                  <Button DockPanel.Dock="Right" Content="Clear bill" IsEnabled="{Binding HasItems,ElementName=BillingCartGrid}" Background="White" Foreground="#AF3444" Click="ClearBillingCart_Click"/>
+                  <Button DockPanel.Dock="Right" Content="Remove item" IsEnabled="{Binding HasItems,ElementName=BillingCartGrid}" Click="RemoveBillingLine_Click"/>
+                  <TextBlock x:Name="PieceCount" Text="0 items" FontWeight="SemiBold" VerticalAlignment="Center" Margin="5,0"/>
+                </DockPanel>
+                <Border Background="#F5F8FD" Padding="7,6" CornerRadius="7">
+                  <Grid>
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="Auto"/><ColumnDefinition/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                    <ListBox x:Name="BillingPaymentMethod" BorderThickness="0" Background="Transparent" SelectedIndex="0" VerticalAlignment="Center" SelectionChanged="BillingPaymentMethod_SelectionChanged" ItemContainerStyle="{StaticResource PayOption}" ScrollViewer.VerticalScrollBarVisibility="Disabled" AutomationProperties.Name="Payment mode">
+                      <ListBox.ItemsPanel><ItemsPanelTemplate><StackPanel Orientation="Horizontal"/></ItemsPanelTemplate></ListBox.ItemsPanel>
+                      <ListBoxItem Content="Cash"/><ListBoxItem Content="UPI"/>
+                    </ListBox>
+                    <StackPanel Grid.Column="1" HorizontalAlignment="Right" Margin="8,0,16,0" VerticalAlignment="Center">
+                      <TextBlock Text="Total payable" Foreground="#536483" FontSize="12" HorizontalAlignment="Right"/>
+                      <Viewbox StretchDirection="DownOnly"><StackPanel Orientation="Horizontal"><TextBlock Text="₹" FontWeight="SemiBold" FontSize="22"/><TextBlock x:Name="BillingTotal" Text="0.00" FontWeight="Bold" FontSize="22"/></StackPanel></Viewbox>
+                    </StackPanel>
+                    <Button x:Name="CheckoutButton" IsEnabled="{Binding HasItems,ElementName=BillingCartGrid}" Grid.Column="2" Content="Complete sale" FontSize="14" Click="Checkout_Click" Background="#2459CF" Foreground="White" Padding="20,9"/>
+                  </Grid>
+                </Border>
+                <TextBlock x:Name="CompletedBillStatus" FontWeight="SemiBold" Foreground="#097558" TextWrapping="Wrap">
+                  <TextBlock.Style><Style TargetType="TextBlock"><Style.Triggers><Trigger Property="Text" Value=""><Setter Property="Visibility" Value="Collapsed"/></Trigger></Style.Triggers></Style></TextBlock.Style>
+                </TextBlock>
+                <TextBlock x:Name="SyncStatus" FontSize="12" Margin="2,5,0,0" Foreground="#596C86" TextTrimming="CharacterEllipsis" ToolTip="{Binding Text,RelativeSource={RelativeSource Self}}"/>
+              </StackPanel>
+            </Grid>
+          </Grid>
+          <ScrollViewer x:Name="ReturnsPanel" Grid.Row="1" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+              <TextBlock Text="Returns &amp; exchanges" FontSize="23" FontWeight="SemiBold" Foreground="#17324D" />
+              <WrapPanel Margin="0,6,0,6">
+                <TextBlock Text="Sales on" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                <DatePicker x:Name="SaleDay" Width="136" SelectedDateChanged="SaleDayChanged"/>
+                <Button Content="Today" Click="SalesToday_Click"/>
+                <TextBlock x:Name="DayCount" Margin="12,0" VerticalAlignment="Center" Foreground="#52697A"/>
+              </WrapPanel>
+              <DataGrid x:Name="DayBills" Height="156" SelectionMode="Single" SelectionChanged="DayBillChanged" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" HeadersVisibility="Column" GridLinesVisibility="Horizontal">
+                <DataGrid.Columns>
+                  <DataGridTextColumn Header="Time" Binding="{Binding Time}" MinWidth="80"/>
+                  <DataGridTextColumn Header="Bill" Binding="{Binding Bill}" MinWidth="162"/>
+                  <DataGridTextColumn Header="Items" Binding="{Binding Items}" Width="*" MinWidth="145"/>
+                  <DataGridTextColumn Header="Mode" Binding="{Binding Mode}" MinWidth="65"/>
+                  <DataGridTextColumn Header="Total" Binding="{Binding Amount}" MinWidth="92"/>
+                </DataGrid.Columns>
+              </DataGrid>
+              <TextBlock Text="Select a bill above or enter a bill number" FontWeight="SemiBold" Margin="2,10,0,5"/>
+              <TextBlock x:Name="ReturnStatus" Margin="0,0,0,8" Foreground="#435363" TextWrapping="Wrap" />
+              <WrapPanel>
+                <TextBox x:Name="ReturnBillNumber" Width="280" Margin="4" />
+                <Button Content="Find original bill" Click="FindReturnBill_Click" />
+                <Button Content="Return selected item" Background="#2459CF" Foreground="White" Click="QuickReturn_Click"/>
+              </WrapPanel>
+              <DataGrid PreviewMouseLeftButtonDown="MultiTick" IsSynchronizedWithCurrentItem="False" x:Name="ReturnableLinesGrid" SelectionMode="Extended" Height="130" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="False" HeadersVisibility="Column" GridLinesVisibility="Horizontal">
+                <DataGrid.Columns>
+                  <DataGridTemplateColumn Header="✓" Width="34" MinWidth="34" IsReadOnly="True" CanUserReorder="False"><DataGridTemplateColumn.CellTemplate><DataTemplate>
+                    <CheckBox HorizontalAlignment="Center" Focusable="False" IsHitTestVisible="False" IsChecked="{Binding IsSelected,RelativeSource={RelativeSource AncestorType=DataGridRow},Mode=OneWay}"/>
+                  </DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+                  <DataGridTextColumn Header="Product" MinWidth="115" Binding="{Binding ProductName}" IsReadOnly="True" Width="*" />
+                  <DataGridTextColumn Header="Size" Binding="{Binding Size}" IsReadOnly="True" MinWidth="65" Width="65" />
+                  <DataGridTextColumn Header="Colour" Binding="{Binding Colour}" IsReadOnly="True" MinWidth="85" Width="85" />
+                  <DataGridTextColumn Header="Sold" Binding="{Binding SoldQuantity}" IsReadOnly="True" MinWidth="55" Width="55" />
+                  <DataGridTextColumn Header="Left" Binding="{Binding RemainingQuantity}" IsReadOnly="True" MinWidth="55" Width="55" />
+                  <DataGridTextColumn Header="Refund/unit" Binding="{Binding UnitRefund}" IsReadOnly="True" MinWidth="90" Width="90" />
+                  <DataGridTextColumn Header="Return qty" Binding="{Binding QuantityToReturn, UpdateSourceTrigger=PropertyChanged}" MinWidth="85" Width="85" />
+                  <DataGridComboBoxColumn Header="Condition" SelectedItemBinding="{Binding ConditionLabel, UpdateSourceTrigger=PropertyChanged}" MinWidth="100" Width="100">
+                    <DataGridComboBoxColumn.ItemsSource><x:Array Type="{x:Type sys:String}" xmlns:sys="clr-namespace:System;assembly=mscorlib"><sys:String>Resalable</sys:String><sys:String>Damaged</sys:String></x:Array></DataGridComboBoxColumn.ItemsSource>
+                  </DataGridComboBoxColumn>
+                </DataGrid.Columns>
+              </DataGrid>
+              <WrapPanel Margin="0,8,0,4">
+                <TextBlock Text="Action" VerticalAlignment="Center" Margin="4" />
+                <ComboBox x:Name="ReturnTypeChoice" Width="110" SelectedIndex="0"><ComboBoxItem Content="Return"/><ComboBoxItem Content="Exchange"/></ComboBox>
+                <TextBlock Text="Settle by" VerticalAlignment="Center" Margin="10,0,4,0" />
+                <ComboBox x:Name="ReturnSettlementMethod" Width="100" SelectedIndex="0"><ComboBoxItem Content="Cash"/><ComboBoxItem Content="UPI"/></ComboBox>
+                <TextBox x:Name="ReturnReason" Width="260" MaxLength="200" ToolTip="Reason for return or exchange" Margin="6,0" />
+              </WrapPanel>
+              <StackPanel>
+                <StackPanel.Style><Style TargetType="StackPanel"><Setter Property="Visibility" Value="Collapsed"/><Style.Triggers>
+                  <DataTrigger Binding="{Binding SelectedIndex,ElementName=ReturnTypeChoice}" Value="1"><Setter Property="Visibility" Value="Visible"/></DataTrigger>
+                </Style.Triggers></Style></StackPanel.Style>
+                <TextBlock Text="Replacement items (exchange only)" FontSize="17" FontWeight="SemiBold" Foreground="#17324D" Margin="0,8,0,4" />
+              <WrapPanel>
+                <TextBox x:Name="ExchangeBarcode" Width="220" MaxLength="64" KeyDown="ExchangeBarcode_KeyDown" Margin="4" />
+                <Button Content="Add replacement barcode" Click="AddExchangeBarcode_Click" />
+                <Button Content="Remove selected" Click="RemoveExchangeLine_Click" />
+              </WrapPanel>
+              <DataGrid PreviewMouseLeftButtonDown="MultiTick" IsSynchronizedWithCurrentItem="False" x:Name="ExchangeLinesGrid" Height="120" AutoGenerateColumns="False" CanUserAddRows="False" IsReadOnly="False" HeadersVisibility="Column" GridLinesVisibility="Horizontal">
+                <DataGrid.Columns>
+                  <DataGridTemplateColumn Header="✓" Width="34" MinWidth="34" IsReadOnly="True" CanUserReorder="False"><DataGridTemplateColumn.CellTemplate><DataTemplate>
+                    <CheckBox HorizontalAlignment="Center" Focusable="False" IsHitTestVisible="False" IsChecked="{Binding IsSelected,RelativeSource={RelativeSource AncestorType=DataGridRow},Mode=OneWay}"/>
+                  </DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+                  <DataGridTextColumn Header="Product" MinWidth="115" Binding="{Binding ProductName}" IsReadOnly="True" Width="*" />
+                  <DataGridTextColumn Header="Size" Binding="{Binding Size}" IsReadOnly="True" MinWidth="60" Width="60" />
+                  <DataGridTextColumn Header="Colour" Binding="{Binding Colour}" IsReadOnly="True" MinWidth="80" Width="80" />
+                  <DataGridTextColumn Header="Qty" Binding="{Binding Quantity, UpdateSourceTrigger=PropertyChanged}" MinWidth="60" Width="60" />
+                  <DataGridTextColumn Header="Final price" Binding="{Binding FinalUnitPrice, UpdateSourceTrigger=PropertyChanged}" MinWidth="100" Width="100" />
+                </DataGrid.Columns>
+              </DataGrid>
+              </StackPanel>
+              <Button Content="Process all entered quantities" Click="ProcessReturn_Click" HorizontalAlignment="Left" Background="#2459CF" Foreground="White" Margin="4,8" />
+              <StackPanel x:Name="ReturnReversalPanel" Visibility="Collapsed" Margin="0,10,0,8">
+                <TextBlock Text="Administrator: reverse a return or exchange" FontSize="16" FontWeight="SemiBold" Foreground="#17324D" />
+                <WrapPanel>
+                  <TextBox x:Name="ReturnReversalNumber" Width="220" MaxLength="40" Margin="4" ToolTip="Return number" />
+                  <TextBox x:Name="ReturnReversalReason" Width="260" MaxLength="200" Margin="4" ToolTip="Reversal reason" />
+                  <Button Content="Reverse record" Click="ReverseReturn_Click" />
+                </WrapPanel>
+              </StackPanel>
+              <WrapPanel Margin="0,8,0,4">
+                <TextBlock Text="Recent return records" FontSize="17" FontWeight="SemiBold" Foreground="#17324D" VerticalAlignment="Center" />
+                <Button Content="Refresh" Click="RefreshReturnHistory_Click" />
+              </WrapPanel>
+              <DataGrid PreviewMouseLeftButtonDown="MultiTick" IsSynchronizedWithCurrentItem="False" x:Name="ReturnHistoryGrid" Height="140" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" HeadersVisibility="Column" GridLinesVisibility="Horizontal">
+                <DataGrid.Columns>
+                  <DataGridTemplateColumn Header="✓" Width="34" MinWidth="34" IsReadOnly="True" CanUserReorder="False"><DataGridTemplateColumn.CellTemplate><DataTemplate>
+                    <CheckBox HorizontalAlignment="Center" Focusable="False" IsHitTestVisible="False" IsChecked="{Binding IsSelected,RelativeSource={RelativeSource AncestorType=DataGridRow},Mode=OneWay}"/>
+                  </DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+                  <DataGridTextColumn Header="Return #" Binding="{Binding ReturnNumber}" MinWidth="170" Width="170" />
+                  <DataGridTextColumn Header="Original bill" Binding="{Binding OriginalBillNumber}" MinWidth="170" Width="170" />
+                  <DataGridTextColumn Header="Cashier" MinWidth="112" Binding="{Binding CashierName}" Width="*" />
+                  <DataGridTextColumn Header="Type" Binding="{Binding Type}" MinWidth="80" Width="80" />
+                  <DataGridTextColumn Header="Refund" Binding="{Binding Refund}" MinWidth="80" Width="80" />
+                  <DataGridTextColumn Header="Collected" Binding="{Binding Collected}" MinWidth="85" Width="85" />
+                  <DataGridCheckBoxColumn Header="Reversed" Binding="{Binding IsReversed}" MinWidth="70" Width="70" />
+                </DataGrid.Columns>
+              </DataGrid>
+            </StackPanel>
+          </ScrollViewer>
+          <ScrollViewer x:Name="AnalyticsPanel" Grid.Row="1" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+              <DockPanel Margin="0,0,0,9">
+                <Button DockPanel.Dock="Right" Content="+ Add expense" Click="ReportExpense_Click" Background="#2459CF" Foreground="White"/>
+                <StackPanel><TextBlock Text="Reports" FontSize="23" FontWeight="SemiBold"/>
+                  <TextBlock x:Name="ReportPeriod" Foreground="#52697A" Margin="0,1,0,0"/>
+                </StackPanel>
+              </DockPanel>
+              <WrapPanel Margin="-3,0,0,10">
+                <Button x:Name="DayRange" Content="Today" Tag="day" Click="ReportRange_Click"/>
+                <Button x:Name="WeekRange" Content="7 days" Tag="week" Click="ReportRange_Click"/>
+                <Button x:Name="MonthRange" Content="This month" Tag="month" Click="ReportRange_Click"/>
+                <StackPanel Orientation="Horizontal"><TextBlock Text="From" VerticalAlignment="Center" Margin="10,0,4,0"/><DatePicker x:Name="ReportFromDate" Width="120" VerticalAlignment="Center"/>
+                <TextBlock Text="To" VerticalAlignment="Center" Margin="7,0,4,0"/><DatePicker x:Name="ReportToDate" Width="120" VerticalAlignment="Center"/>
+                <Button Content="Apply" Click="RefreshAnalytics_Click" Background="#E4EDFF" Foreground="#194AB4" Margin="7,3,0,3"/>
+              </StackPanel></WrapPanel>
+              <TextBlock x:Name="AnalyticsStatus" Style="{StaticResource OptionalText}" Margin="0,0,0,8" Foreground="#97451D" TextWrapping="Wrap"/>
+              <StackPanel x:Name="ReportBody">
+              <UniformGrid Columns="4" Margin="-4,0,-4,10">
+                <Border Background="#214FBF" CornerRadius="9" Padding="12,10" Margin="4,0">
+                  <StackPanel TextElement.Foreground="White">
+                    <TextBlock Text="Net sales" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" Height="35"><TextBlock x:Name="MetricSales" FontSize="23" FontWeight="SemiBold"/></Viewbox>
+                    <TextBlock x:Name="DetailSales" FontSize="12" TextWrapping="Wrap"/>
+                  </StackPanel>
+                </Border>
+                <Border Background="#E3F6EF" CornerRadius="9" Padding="12,10" Margin="4,0">
+                  <StackPanel TextElement.Foreground="#09634F">
+                    <TextBlock Text="Est. operating profit" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" Height="35"><TextBlock x:Name="MetricProfit" FontSize="23" FontWeight="SemiBold"/></Viewbox>
+                    <TextBlock x:Name="DetailProfit" FontSize="12" TextWrapping="Wrap"/>
+                  </StackPanel>
+                </Border>
+                <Border Background="#FFF2E2" CornerRadius="9" Padding="12,10" Margin="4,0">
+                  <StackPanel TextElement.Foreground="#894218">
+                    <TextBlock Text="Expenses" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" Height="35"><TextBlock x:Name="MetricSpend" FontSize="23" FontWeight="SemiBold"/></Viewbox>
+                    <TextBlock x:Name="DetailSpend" FontSize="12" TextWrapping="Wrap"/>
+                  </StackPanel>
+                </Border>
+                <Border Background="#EEF2FB" CornerRadius="9" Padding="12,10" Margin="4,0">
+                  <StackPanel TextElement.Foreground="#273E70">
+                    <TextBlock Text="Bills" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                    <Viewbox StretchDirection="DownOnly" HorizontalAlignment="Left" Height="35"><TextBlock x:Name="MetricBills" FontSize="23" FontWeight="SemiBold"/></Viewbox>
+                    <TextBlock x:Name="DetailBills" FontSize="12" TextWrapping="Wrap"/>
+                  </StackPanel>
+                </Border>
+              </UniformGrid>
+              <Border BorderBrush="#DCE5F0" BorderThickness="1" CornerRadius="8" Padding="12,9" Margin="0,0,0,12">
+                <Grid>
+                  <Grid.ColumnDefinitions><ColumnDefinition Width="1.35*"/><ColumnDefinition Width="*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                  <StackPanel Margin="0,0,15,0">
+                    <DockPanel><TextBlock TextTrimming="CharacterEllipsis" ToolTip="{Binding Text,RelativeSource={RelativeSource Self}}" x:Name="NetUpi" DockPanel.Dock="Right" Foreground="#175EA3" FontWeight="SemiBold"/><TextBlock TextTrimming="CharacterEllipsis" ToolTip="{Binding Text,RelativeSource={RelativeSource Self}}" x:Name="NetCash" Foreground="#087A67" FontWeight="SemiBold"/></DockPanel>
+                    <Grid x:Name="PaymentBar" Height="7" Margin="0,9,0,0" Background="#E8EDF4">
+                      <Grid.ColumnDefinitions><ColumnDefinition x:Name="CashPart"/><ColumnDefinition x:Name="UpiPart"/></Grid.ColumnDefinitions>
+                      <Border Background="#11A38C"/><Border Grid.Column="1" Background="#3882D4"/>
+                    </Grid>
+                  </StackPanel>
+                  <StackPanel Grid.Column="1" Margin="12,0"><TextBlock Text="Refunds" Foreground="#52697A"/><TextBlock x:Name="MetricRefunds" FontWeight="SemiBold"/></StackPanel>
+                  <StackPanel Grid.Column="2"><TextBlock Text="Current stock value" Foreground="#52697A"/><TextBlock x:Name="MetricStock" FontWeight="SemiBold"/><TextBlock x:Name="MissingCosts" Foreground="#97451D" FontSize="11" TextWrapping="Wrap" Style="{StaticResource OptionalText}"/></StackPanel>
+                </Grid>
+              </Border>
+              <Border x:Name="InsightCard" Background="#F7F9FE" BorderBrush="#E1E8F3" BorderThickness="1" Padding="12,9" CornerRadius="8" Margin="0,0,0,10">
+                <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="1.1*"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+                <StackPanel Margin="0,0,15,0"><TextBlock Text="Top products · net sales" FontWeight="SemiBold"/><StackPanel x:Name="ProductBars" Margin="0,6,0,0"/></StackPanel>
+                <StackPanel Grid.Column="1"><TextBlock Text="Sales to profit" FontWeight="SemiBold"/><StackPanel x:Name="ProfitFlow" Margin="0,6,0,0"/></StackPanel></Grid>
+              </Border>
+              <WrapPanel Margin="-3,0,0,7">
+                <Button x:Name="ReportTab0" Content="Top sellers" Tag="0" Click="ReportTab_Click" Padding="12,6"/>
+                <Button x:Name="ReportTab1" Content="Categories" Tag="1" Click="ReportTab_Click" Padding="12,6"/>
+                <Button x:Name="ReportTab2" Content="Daily sales" Tag="2" Click="ReportTab_Click" Padding="12,6"/>
+                <Button x:Name="ReportTab3" Content="Low stock" Tag="3" Click="ReportTab_Click" Padding="12,6"/>
+                <Button x:Name="ReportTab4" Content="Expenses" Tag="4" Click="ReportTab_Click" Padding="12,6"/>
+              </WrapPanel>
+              <TextBlock x:Name="ReportHint" Foreground="#52697A" Margin="1,0,0,7" TextWrapping="Wrap"/>
+              </StackPanel>
+              <Border x:Name="ExpenseForm" Visibility="Collapsed" Background="#F1F5FC" CornerRadius="8" Padding="10" Margin="0,0,0,10">
+                <StackPanel>
+                  <DockPanel><Button Content="Close" DockPanel.Dock="Right" Click="CloseExpense_Click"/><TextBlock Text="Record business expense" FontWeight="SemiBold" FontSize="16" VerticalAlignment="Center"/></DockPanel>
+                  <WrapPanel>
+<StackPanel Margin="0,0,7,5"><TextBlock Text="Expense category" Margin="4,0,0,2"/><TextBox x:Name="ExpenseCategory" Width="150" MaxLength="80" Margin="4" ToolTip="Category" /></StackPanel>
+<StackPanel Margin="0,0,7,5"><TextBlock Text="Amount (₹)" Margin="4,0,0,2"/><TextBox x:Name="ExpenseAmount" Width="100" MaxLength="15" Margin="4" ToolTip="Amount" /></StackPanel>
+<StackPanel Margin="0,0,7,5"><TextBlock Text="Description" Margin="4,0,0,2"/><TextBox x:Name="ExpenseDescription" Width="200" MaxLength="500" Margin="4" ToolTip="Description" /></StackPanel>
+<StackPanel Margin="0,0,7,5"><TextBlock Text="Date" Margin="4,0,0,2"/><DatePicker x:Name="ExpenseDate" Width="135" /></StackPanel>
+                  </WrapPanel>
+                  <Button Content="Save expense" HorizontalAlignment="Left" Background="#2459CF" Foreground="White" Click="RecordExpense_Click"/>
+                </StackPanel>
+              </Border>
+              <Border x:Name="TrendChart" Visibility="Collapsed" Background="#F7F9FE" CornerRadius="7" Padding="10" Margin="0,0,0,10">
+                <StackPanel><TextBlock Text="Daily net sales · last 14 active dates" FontWeight="SemiBold"/>
+                  <UniformGrid x:Name="DailyBars" Rows="1" Margin="0,6,0,0"/>
+                </StackPanel>
+              </Border>
+              <Grid x:Name="ReportTables">
+<DataGrid PreviewMouseLeftButtonDown="MultiTick" IsSynchronizedWithCurrentItem="False" x:Name="TopProductsGrid" MaxHeight="310" MinHeight="35" RowHeight="34" Visibility="Collapsed" Language="en-IN" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" HeadersVisibility="Column" GridLinesVisibility="Horizontal">
+                <DataGrid.Columns>
+                  <DataGridTemplateColumn Header="✓" Width="34" MinWidth="34" IsReadOnly="True" CanUserReorder="False"><DataGridTemplateColumn.CellTemplate><DataTemplate>
+                    <CheckBox HorizontalAlignment="Center" Focusable="False" IsHitTestVisible="False" IsChecked="{Binding IsSelected,RelativeSource={RelativeSource AncestorType=DataGridRow},Mode=OneWay}"/>
+                  </DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn><DataGridTextColumn Header="Product" MinWidth="115" Binding="{Binding ProductName}" Width="*"/><DataGridTextColumn Header="Size" Binding="{Binding Size}" MinWidth="65" Width="65"/><DataGridTextColumn Header="Colour" Binding="{Binding Colour}" MinWidth="90" Width="90"/><DataGridTextColumn Header="Net qty" Binding="{Binding NetQuantity}" MinWidth="70" Width="70"/><DataGridTextColumn Header="Net sales" Binding="{Binding NetSales, StringFormat='₹{0:N2}', TargetNullValue='—'}" MinWidth="125" Width="125"/></DataGrid.Columns>
+              </DataGrid>
+<DataGrid PreviewMouseLeftButtonDown="MultiTick" IsSynchronizedWithCurrentItem="False" x:Name="CategoriesGrid" MaxHeight="310" MinHeight="35" RowHeight="34" Visibility="Collapsed" Language="en-IN" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" HeadersVisibility="Column" GridLinesVisibility="Horizontal">
+                <DataGrid.Columns>
+                  <DataGridTemplateColumn Header="✓" Width="34" MinWidth="34" IsReadOnly="True" CanUserReorder="False"><DataGridTemplateColumn.CellTemplate><DataTemplate>
+                    <CheckBox HorizontalAlignment="Center" Focusable="False" IsHitTestVisible="False" IsChecked="{Binding IsSelected,RelativeSource={RelativeSource AncestorType=DataGridRow},Mode=OneWay}"/>
+                  </DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn><DataGridTextColumn Header="Category" Binding="{Binding Category}" Width="*"/><DataGridTextColumn Header="Net qty" Binding="{Binding Quantity}" MinWidth="100" Width="100"/><DataGridTextColumn Header="Net sales" Binding="{Binding NetSales, StringFormat='₹{0:N2}', TargetNullValue='—'}" MinWidth="125" Width="125"/></DataGrid.Columns>
+              </DataGrid>
+<DataGrid PreviewMouseLeftButtonDown="MultiTick" IsSynchronizedWithCurrentItem="False" x:Name="TrendsGrid" MaxHeight="310" MinHeight="35" RowHeight="34" Visibility="Collapsed" Language="en-IN" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" HeadersVisibility="Column" GridLinesVisibility="Horizontal">
+                <DataGrid.Columns>
+                  <DataGridTemplateColumn Header="✓" Width="34" MinWidth="34" IsReadOnly="True" CanUserReorder="False"><DataGridTemplateColumn.CellTemplate><DataTemplate>
+                    <CheckBox HorizontalAlignment="Center" Focusable="False" IsHitTestVisible="False" IsChecked="{Binding IsSelected,RelativeSource={RelativeSource AncestorType=DataGridRow},Mode=OneWay}"/>
+                  </DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn><DataGridTextColumn Header="Date" Binding="{Binding Date}" Width="*"/><DataGridTextColumn Header="Net sales" Binding="{Binding NetSales, StringFormat='₹{0:N2}', TargetNullValue='—'}" MinWidth="125" Width="125"/><DataGridTextColumn Header="Gross profit" Binding="{Binding GrossProfit, StringFormat='₹{0:N2}', TargetNullValue='—'}" MinWidth="125" Width="125"/></DataGrid.Columns>
+              </DataGrid>
+<DataGrid PreviewMouseLeftButtonDown="MultiTick" IsSynchronizedWithCurrentItem="False" x:Name="ReportLowStockGrid" MaxHeight="310" MinHeight="35" RowHeight="34" Visibility="Collapsed" Language="en-IN" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" HeadersVisibility="Column" GridLinesVisibility="Horizontal">
+                <DataGrid.Columns>
+                  <DataGridTemplateColumn Header="✓" Width="34" MinWidth="34" IsReadOnly="True" CanUserReorder="False"><DataGridTemplateColumn.CellTemplate><DataTemplate>
+                    <CheckBox HorizontalAlignment="Center" Focusable="False" IsHitTestVisible="False" IsChecked="{Binding IsSelected,RelativeSource={RelativeSource AncestorType=DataGridRow},Mode=OneWay}"/>
+                  </DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn><DataGridTextColumn Header="Product" MinWidth="115" Binding="{Binding ProductName}" Width="*"/><DataGridTextColumn Header="Size" Binding="{Binding Size}" MinWidth="60" Width="60"/><DataGridTextColumn Header="Colour" Binding="{Binding Colour}" MinWidth="80" Width="80"/><DataGridTextColumn Header="Qty" Binding="{Binding Quantity}" MinWidth="55" Width="55"/><DataGridTextColumn Header="Threshold" Binding="{Binding Threshold}" MinWidth="75" Width="75"/></DataGrid.Columns>
+              </DataGrid>
+<DataGrid PreviewMouseLeftButtonDown="MultiTick" IsSynchronizedWithCurrentItem="False" x:Name="ExpenseCategoriesGrid" MaxHeight="310" MinHeight="35" RowHeight="34" Visibility="Collapsed" Language="en-IN" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" HeadersVisibility="Column" GridLinesVisibility="Horizontal">
+                <DataGrid.Columns>
+                  <DataGridTemplateColumn Header="✓" Width="34" MinWidth="34" IsReadOnly="True" CanUserReorder="False"><DataGridTemplateColumn.CellTemplate><DataTemplate>
+                    <CheckBox HorizontalAlignment="Center" Focusable="False" IsHitTestVisible="False" IsChecked="{Binding IsSelected,RelativeSource={RelativeSource AncestorType=DataGridRow},Mode=OneWay}"/>
+                  </DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn><DataGridTextColumn Header="Expense category" Binding="{Binding Category}" Width="*"/><DataGridTextColumn Header="Entries" Binding="{Binding EntryCount}" MinWidth="80" Width="80"/><DataGridTextColumn Header="Total" Binding="{Binding Amount, StringFormat='₹{0:N2}', TargetNullValue='—'}" MinWidth="125" Width="125"/></DataGrid.Columns>
+              </DataGrid>
+                <Border x:Name="ReportEmpty" Background="#F5F8FC" Padding="20,32" CornerRadius="8" Visibility="Collapsed">
+                  <TextBlock x:Name="ReportEmptyText" TextAlignment="Center" TextWrapping="Wrap" Foreground="#52697A" FontSize="15"/>
+                </Border>
+              </Grid>
+            </StackPanel>
+          </ScrollViewer>
+          <ScrollViewer x:Name="EmployeesPanel" Grid.Row="1" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+              <DockPanel Margin="0,0,0,10">
+                <Button DockPanel.Dock="Right" Content="+ Add employee" Click="TeamCreate_Click" Foreground="White" Background="#2459CF"/>
+                <TextBlock Text="Team" FontSize="23" FontWeight="SemiBold"/>
+              </DockPanel>
+              <TextBlock x:Name="EmployeeStatus" Margin="0,0,0,8" Foreground="#435363" TextWrapping="Wrap" />
+              <Border x:Name="TeamForm" Visibility="Collapsed" Background="#F3F7FF" Padding="12" CornerRadius="8" Margin="0,0,0,10"><StackPanel>
+              <TextBlock Text="Create employee" FontSize="17" FontWeight="SemiBold" Foreground="#17324D" />
+              <WrapPanel>
+                <StackPanel><TextBlock Text="Employee code" Margin="5,4,0,0" Foreground="#52697A"/><TextBox x:Name="EmployeeCode" Width="110" MaxLength="32" Margin="4" ToolTip="Employee code" /></StackPanel>
+                <StackPanel><TextBlock Text="Full name" Margin="5,4,0,0" Foreground="#52697A"/><TextBox x:Name="EmployeeName" Width="180" MaxLength="120" Margin="4" ToolTip="Full name" /></StackPanel>
+                <StackPanel><TextBlock Text="Phone" Margin="5,4,0,0" Foreground="#52697A"/><TextBox x:Name="EmployeePhone" Width="130" MaxLength="40" Margin="4" ToolTip="Phone" /></StackPanel>
+                <StackPanel><TextBlock Text="Job title" Margin="5,4,0,0" Foreground="#52697A"/><TextBox x:Name="EmployeeJobTitle" Width="140" MaxLength="80" Margin="4" ToolTip="Job title" /></StackPanel>
+                <StackPanel><TextBlock Text="Monthly salary" Margin="5,4,0,0" Foreground="#52697A"/><TextBox x:Name="EmployeeSalary" Width="100" MaxLength="15" Margin="4" ToolTip="Monthly salary" /></StackPanel>
+                <Button VerticalAlignment="Bottom" Background="#2459CF" Foreground="White" Content="Create" Click="CreateEmployee_Click" />
+              </WrapPanel>
+              </StackPanel></Border>
+              <DataGrid x:Name="EmployeesGrid" MaxHeight="180" MinHeight="38" SelectionMode="Single" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" SelectionChanged="EmployeeSelectionChanged" HeadersVisibility="Column" GridLinesVisibility="Horizontal">
+                <DataGrid.Columns><DataGridTextColumn Header="Code" Binding="{Binding EmployeeCode}" MinWidth="95" Width="95"/><DataGridTextColumn Header="Name" Binding="{Binding FullName}" MinWidth="120" Width="*"/><DataGridTextColumn Header="Role" Binding="{Binding JobTitle}" MinWidth="130" Width="130"/><DataGridTextColumn Header="Monthly salary" Binding="{Binding MonthlySalary}" MinWidth="120" Width="120"/><DataGridCheckBoxColumn Header="Active" Binding="{Binding IsActive}" MinWidth="65" Width="65"/></DataGrid.Columns>
+              </DataGrid>
+              <WrapPanel><Button Content="Refresh employees" Click="RefreshEmployees_Click"/><Button Content="Activate / deactivate selected" Click="ToggleEmployeeActive_Click"/></WrapPanel>
+              <Border Background="#EDF4FF" CornerRadius="8" Padding="13,10" Margin="0,10">
+                <StackPanel><TextBlock x:Name="EmployeeBalanceStatus" Text="Select an employee" FontWeight="SemiBold" Foreground="#204982"/>
+                <UniformGrid Columns="5" Margin="0,8,0,0">
+<StackPanel><TextBlock Text="Salary due" Foreground="#516884" TextWrapping="Wrap"/><TextBlock x:Name="TeamDue" FontWeight="SemiBold" FontSize="16"/></StackPanel><StackPanel><TextBlock Text="Paid" Foreground="#516884" TextWrapping="Wrap"/><TextBlock x:Name="TeamPaid" FontWeight="SemiBold" FontSize="16"/></StackPanel><StackPanel><TextBlock Text="Pending" Foreground="#516884" TextWrapping="Wrap"/><TextBlock x:Name="TeamPending" FontWeight="SemiBold" FontSize="16"/></StackPanel><StackPanel><TextBlock Text="Advance" Foreground="#516884" TextWrapping="Wrap"/><TextBlock x:Name="TeamAdvance" FontWeight="SemiBold" FontSize="16"/></StackPanel><StackPanel><TextBlock Text="Loan" Foreground="#516884" TextWrapping="Wrap"/><TextBlock x:Name="TeamLoan" FontWeight="SemiBold" FontSize="16"/></StackPanel></UniformGrid></StackPanel></Border>
+              <WrapPanel><Button x:Name="TeamAttendance" Content="Attendance" Click="TeamMode_Click" Background="#2459CF" Foreground="White"/><Button x:Name="TeamLedger" Content="Salary and loans" Click="TeamMode_Click"/></WrapPanel>
+              <StackPanel x:Name="TeamAttendancePane" Margin="0,8">
+              <TextBlock Text="Record attendance" FontSize="17" FontWeight="SemiBold" Foreground="#17324D" />
+              <WrapPanel VerticalAlignment="Bottom">
+                <DatePicker x:Name="AttendanceDate" Width="135" />
+                <ComboBox x:Name="AttendanceStatusChoice" Width="115" SelectedIndex="0"><ComboBoxItem Content="Present"/><ComboBoxItem Content="Absent"/><ComboBoxItem Content="HalfDay"/><ComboBoxItem Content="Leave"/></ComboBox>
+                <StackPanel><TextBlock Text="Attendance note" Margin="5,4,0,0" Foreground="#52697A"/><TextBox x:Name="AttendanceNote" Width="230" MaxLength="300" Margin="4" ToolTip="Attendance note" /></StackPanel>
+                <Button Background="#2459CF" Foreground="White" Content="Save attendance" Click="RecordAttendance_Click" />
+                <Button Content="Refresh ledger" Click="RefreshEmployeeLedger_Click" />
+              </WrapPanel>
+              <DataGrid PreviewMouseLeftButtonDown="MultiTick" IsSynchronizedWithCurrentItem="False" x:Name="AttendanceGrid" Height="110" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" HeadersVisibility="Column" GridLinesVisibility="Horizontal">
+                <DataGrid.Columns>
+                  <DataGridTemplateColumn Header="✓" Width="34" MinWidth="34" IsReadOnly="True" CanUserReorder="False"><DataGridTemplateColumn.CellTemplate><DataTemplate>
+                    <CheckBox HorizontalAlignment="Center" Focusable="False" IsHitTestVisible="False" IsChecked="{Binding IsSelected,RelativeSource={RelativeSource AncestorType=DataGridRow},Mode=OneWay}"/>
+                  </DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn><DataGridTextColumn Header="Date" Binding="{Binding WorkDate}" MinWidth="120" Width="120"/><DataGridTextColumn Header="Employee" Binding="{Binding EmployeeName}" MinWidth="120" Width="*"/><DataGridTextColumn Header="Status" Binding="{Binding Status}" MinWidth="100" Width="100"/><DataGridTextColumn Header="Note" Binding="{Binding Note}" MinWidth="180" Width="180"/></DataGrid.Columns>
+              </DataGrid>
+              </StackPanel>
+              <StackPanel x:Name="TeamLedgerPane" Visibility="Collapsed" Margin="0,8">
+              <TextBlock Text="Salary, advance and loan ledger" FontSize="17" FontWeight="SemiBold" Foreground="#17324D" Margin="0,8,0,0" />
+              <WrapPanel>
+                <ComboBox x:Name="EmployeeTransactionTypeChoice" Width="180" SelectedIndex="0"><ComboBoxItem Content="Salary payment"/><ComboBoxItem Content="Advance"/><ComboBoxItem Content="Advance repayment"/><ComboBoxItem Content="Loan disbursement"/><ComboBoxItem Content="Loan repayment"/></ComboBox>
+                <StackPanel><TextBlock Text="Amount" Margin="5,4,0,0" Foreground="#52697A"/><TextBox x:Name="EmployeeTransactionAmount" Width="110" MaxLength="15" Margin="4" ToolTip="Amount" /></StackPanel>
+                <StackPanel><TextBlock Text="Note" Margin="5,4,0,0" Foreground="#52697A"/><TextBox x:Name="EmployeeTransactionNote" Width="230" MaxLength="300" Margin="4" ToolTip="Note" /></StackPanel>
+                <DatePicker x:Name="EmployeeTransactionDate" Width="135" />
+                <Button Background="#2459CF" Foreground="White" Content="Save transaction" Click="RecordEmployeeTransaction_Click" />
+              </WrapPanel>
+              <DataGrid PreviewMouseLeftButtonDown="MultiTick" IsSynchronizedWithCurrentItem="False" x:Name="EmployeeLedgerGrid" Height="160" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" HeadersVisibility="Column" GridLinesVisibility="Horizontal">
+                <DataGrid.Columns>
+                  <DataGridTemplateColumn Header="✓" Width="34" MinWidth="34" IsReadOnly="True" CanUserReorder="False"><DataGridTemplateColumn.CellTemplate><DataTemplate>
+                    <CheckBox HorizontalAlignment="Center" Focusable="False" IsHitTestVisible="False" IsChecked="{Binding IsSelected,RelativeSource={RelativeSource AncestorType=DataGridRow},Mode=OneWay}"/>
+                  </DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn><DataGridTextColumn Header="Date (UTC)" Binding="{Binding Date}" MinWidth="180" Width="180"/><DataGridTextColumn Header="Type" Binding="{Binding Type}" MinWidth="150" Width="150"/><DataGridTextColumn Header="Amount" Binding="{Binding Amount}" MinWidth="100" Width="100"/><DataGridTextColumn Header="Note" Binding="{Binding Note}" MinWidth="120" Width="*"/></DataGrid.Columns>
+              </DataGrid>
+              </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+          <ScrollViewer x:Name="InventoryPanel" Grid.Row="1" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+            <StackPanel>
+              <DockPanel Margin="0,0,0,10">
+                <Button x:Name="StockBack" DockPanel.Dock="Right" Content="Back to inventory" Click="StockList_Click" Visibility="Collapsed"/>
+                <TextBlock x:Name="StockHeading" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center" Text="Inventory"/>
+              </DockPanel>
+              <WrapPanel x:Name="StockActions" Margin="0,0,0,6">
+                <Button Content="+  Add stock" Click="NewMode_Click" Background="#2459CF" Foreground="White" Padding="18,9"/>
+                <Button Content="Edit item" Click="EditStock_Click" Padding="16,9"/>
+                <Button x:Name="StockHistoryButton" Content="History" Click="StockHistory_Click" Padding="16,9"/>
+                <Button Content="More…" Click="MoreStock_Click" Padding="16,9"/>
+              </WrapPanel>
+              <TextBlock x:Name="InventoryStatus" Margin="0,0,0,8" Foreground="#435363" TextWrapping="Wrap" Style="{StaticResource OptionalText}"/>
+              <StackPanel x:Name="InvoicePane" Visibility="Collapsed">
+                <WrapPanel><Button Content="Scan invoice photo" x:Name="ScanInvoice" Click="Photo_Click"/><Button Content="+ Row" Click="InvoiceAdd_Click"/></WrapPanel>
+                <TextBlock Text="Supplier and invoice number" Margin="0,8,0,3"/>
+                <TextBox x:Name="InvoiceRef" MaxLength="120"/>
+                <TextBlock Text="Check each line. Exact name, size and colour matches add stock. For existing items leave selling price blank to keep it. Cost updates the purchase price. Delete unwanted rows with Delete." Margin="0,8" TextWrapping="Wrap"/>
+                <DataGrid x:Name="InvoiceGrid" Height="240" CanUserAddRows="False" CanUserDeleteRows="True" AutoGenerateColumns="False" HeadersVisibility="Column">
+                  <DataGrid.Columns>
+                    <DataGridTextColumn Header="Item" Width="*" MinWidth="140" Binding="{Binding name}"/>
+                    <DataGridTextColumn Header="Size" Width="70" Binding="{Binding size}"/>
+                    <DataGridTextColumn Header="Colour" Width="100" Binding="{Binding colour}"/>
+                    <DataGridTextColumn Header="Qty" Width="60" Binding="{Binding quantity}"/>
+                    <DataGridTextColumn Header="Cost (₹)" Width="95" Binding="{Binding unit_cost}"/>
+                    <DataGridTextColumn Header="Price (₹)" Width="95" Binding="{Binding selling_price}"/>
+                  </DataGrid.Columns>
+                </DataGrid>
+                <Button Content="Save reviewed items" Click="InvoiceSave_Click" Background="#2459CF" Foreground="White" HorizontalAlignment="Left"/>
+              </StackPanel>
+              <StackPanel x:Name="ReceivePane" Visibility="Collapsed">
+                <TextBlock Text="Scan one label from the delivery" FontSize="15" FontWeight="SemiBold" Margin="0,4,0,6"/>
+                <DockPanel>
+                  <Button DockPanel.Dock="Right" Content="Find item" Click="ReceiveFind_Click" Margin="8,0,0,0"/>
+                  <TextBox x:Name="ReceiveCode" KeyDown="ReceiveCode_KeyDown" TextChanged="ReceiveCode_Changed" FontSize="17" MaxLength="64" AutomationProperties.Name="Existing barcode"/>
+                </DockPanel>
+                <TextBlock Text="No barcode? Select the item in Inventory and choose Receive selected." TextWrapping="Wrap" Foreground="#596C86" Margin="0,6,0,12"/>
+                <StackPanel x:Name="ReceiveDetails" Visibility="Collapsed">
+                  <Border Background="#F0F5FF" CornerRadius="8" Padding="14">
+                    <StackPanel>
+                      <TextBlock x:Name="ReceivedItem" FontWeight="SemiBold" FontSize="18" TextWrapping="Wrap"/>
+                      <TextBlock x:Name="ReceivedBalance" Margin="0,4,0,0" Foreground="#384C69"/>
+                    </StackPanel>
+                  </Border>
+                  <TextBlock Text="How many pieces arrived?" FontSize="15" FontWeight="SemiBold" Margin="0,16,0,5"/>
+                  <WrapPanel>
+                    <TextBox x:Name="ReceivedQty" Width="100" Margin="0,3,8,3" FontSize="17" TextChanged="ReceiptPreview" AutomationProperties.Name="Pieces received"/>
+                    <Button Content="+1" Click="AddPieces_Click"/><Button Content="+5" Click="AddPieces_Click"/><Button Content="+10" Click="AddPieces_Click"/><Button Content="+12" Click="AddPieces_Click"/>
+                  </WrapPanel>
+                  <TextBlock x:Name="ReceiveSummary" Margin="0,8" FontSize="15" FontWeight="SemiBold" Foreground="#135B52"/>
+                  <Button x:Name="ReceiveSave" Content="Add to stock" Click="ReceiveSave_Click" Background="#2459CF" Foreground="White" Padding="22,10" HorizontalAlignment="Left"/>
+                </StackPanel>
+              </StackPanel>
+              <StackPanel x:Name="NewPane" Visibility="Collapsed">
+                <WrapPanel><StackPanel Width="245" Margin="0,2,12,8"><TextBlock Text="Item name" Margin="0,0,0,4"/><TextBox x:Name="QuickName" TextChanged="SuggestNames" MaxLength="120" FontSize="15" AutomationProperties.Name="Item name"/></StackPanel><StackPanel Width="144" Margin="0,2,12,8"><TextBlock Text="Category (optional)" Margin="0,0,0,4"/><ComboBox x:Name="QuickType" IsEditable="True" IsTextSearchEnabled="False" MinHeight="32" AutomationProperties.Name="Category"><ComboBoxItem Content="T-shirt"/><ComboBoxItem Content="Shirt"/><ComboBoxItem Content="Jeans"/><ComboBoxItem Content="Trousers"/><ComboBoxItem Content="Kurta"/><ComboBoxItem Content="Saree"/><ComboBoxItem Content="Underwear"/><ComboBoxItem Content="Other"/></ComboBox></StackPanel><Button VerticalAlignment="Bottom" Margin="0,0,6,8" Content="Repeat last item" Click="RepeatLast_Click"/><Button Content="Use photo" Click="Photo_Click" Margin="0,0,0,8" VerticalAlignment="Bottom"/></WrapPanel>
+                <WrapPanel x:Name="PreviousChoices"/>
+                <WrapPanel><StackPanel Width="167" Margin="0,2,12,8"><TextBlock Text="Cost price (₹) *" Margin="0,0,0,4"/><TextBox x:Name="QuickCost" MaxLength="15" FontSize="15" AutomationProperties.Name="Cost per piece (₹)"/></StackPanel><StackPanel Width="167" Margin="0,2,12,8"><TextBlock Text="Selling price (₹) *" Margin="0,0,0,4"/><TextBox x:Name="QuickSell" MaxLength="15" FontSize="15" AutomationProperties.Name="Selling price (₹)"/></StackPanel><StackPanel Width="170"><TextBlock Text="Description (optional)" Margin="0,2,0,4"/><TextBox x:Name="QuickDescription" MaxLength="2000"/></StackPanel></WrapPanel>
+                <TextBlock Text="Pieces by colour and size" FontSize="16" FontWeight="SemiBold" Margin="0,6,0,3"/>
+                <WrapPanel Margin="0,2,0,6">
+                  <Button Content="S, M, L…" Tag="XS S M L XL XXL 3XL" Click="SizeGroup_Click"/>
+                  <Button Content="28 to 42" Tag="28 30 32 34 36 38 40 42" Click="SizeGroup_Click"/>
+                  <Button Content="75 to 110" Tag="75 80 85 90 95 100 105 110" Click="SizeGroup_Click"/>
+                  <Button Content="NA" Tag="NA" Click="SizeGroup_Click"/><Button Content="Free size" Tag="Free" Click="SizeGroup_Click"/>
+                </WrapPanel>
+                <TextBlock Text="No size or colour? Leave blank for NA. Default quantity is 1." Foreground="#52697A" Margin="0,2,0,8"/>
+                <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Disabled">
+                  <StackPanel>
+                    <StackPanel Orientation="Horizontal">
+                      <StackPanel><TextBlock Text="Colour" Margin="0,0,0,4" FontWeight="SemiBold"/><ComboBox x:Name="QuickColour" Width="123" Margin="0,0,6,0" IsEditable="True" IsTextSearchEnabled="False" MinHeight="32" AutomationProperties.Name="Colour"><ComboBoxItem Content="Black"/><ComboBoxItem Content="White"/><ComboBoxItem Content="Blue"/><ComboBoxItem Content="Navy"/><ComboBoxItem Content="Red"/><ComboBoxItem Content="Green"/><ComboBoxItem Content="Grey"/><ComboBoxItem Content="Mixed"/></ComboBox></StackPanel>
+                      <StackPanel Orientation="Horizontal" x:Name="SizeInputs"/>
+                    </StackPanel>
+                    <StackPanel x:Name="ExtraColours"/>
+                  </StackPanel>
+                </ScrollViewer>
+                <WrapPanel Margin="0,4,0,0">
+                  <Button Content="+ Colour" Click="AddColour_Click"/>
+                  <Button Content="Black" Click="AddColour_Click"/><Button Content="White" Click="AddColour_Click"/>
+                  <Button Content="Blue" Click="AddColour_Click"/><Button Content="Navy" Click="AddColour_Click"/>
+                  <Button Content="Red" Click="AddColour_Click"/><Button Content="Grey" Click="AddColour_Click"/>
+                </WrapPanel>
+                <WrapPanel Margin="0,8,0,6">
+                  <Button x:Name="QuickSave" Content="Save item" Click="QuickSave_Click" Background="#2459CF" Foreground="White" Padding="19,9"/>
+                  <TextBlock x:Name="QuickTotal" Margin="10,0" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                </WrapPanel>
+                <TextBlock x:Name="QuickError" Style="{StaticResource OptionalText}" Foreground="#AD303B" TextWrapping="Wrap" Margin="0,0,0,10"/>
+              <Expander x:Name="ProductEditor" Header="More options: different prices, colours and templates" Padding="8" Foreground="#194AB4" Background="#F2F6FF" BorderThickness="0"><StackPanel Margin="10" TextElement.Foreground="#21374A">
+              <TextBlock Text="Product name" Margin="0,8,0,0" /><TextBox x:Name="ProductName" MaxLength="120" Margin="0,3,0,5" />
+              <TextBlock Text="Category" /><TextBox x:Name="ProductCategory" MaxLength="100" Margin="0,3,0,5" />
+              <TextBlock Text="Description" /><TextBox x:Name="ProductDescription" MaxLength="2000" AcceptsReturn="True" Height="48" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto" Margin="0,3,0,5" />
+              <TextBlock Text="Low-stock threshold for each variant" /><TextBox x:Name="LowStockThreshold" Text="2" MaxLength="7" Margin="0,3,0,5" />
+              <TextBlock Text="Variants — enter one size/colour per row" Margin="0,4,0,5" />
+              <DataGrid x:Name="ProductVariantsGrid" Height="150" AutoGenerateColumns="False" CanUserAddRows="False" CanUserDeleteRows="False" IsReadOnly="False" HeadersVisibility="Column" GridLinesVisibility="Horizontal">
+                <DataGrid.Columns>
+                  <DataGridTextColumn Header="Size" Binding="{Binding Size, UpdateSourceTrigger=PropertyChanged}" Width="70" />
+                  <DataGridTextColumn Header="Colour" Binding="{Binding Colour, UpdateSourceTrigger=PropertyChanged}" Width="*" />
+                  <DataGridTextColumn Header="Qty" Binding="{Binding Quantity, UpdateSourceTrigger=PropertyChanged}" Width="60" />
+                  <DataGridTextColumn Header="Cost" Binding="{Binding CostPrice, UpdateSourceTrigger=PropertyChanged}" Width="90" />
+                  <DataGridTextColumn Header="Selling price" Binding="{Binding SellingPrice, UpdateSourceTrigger=PropertyChanged}" Width="110" />
+                </DataGrid.Columns>
+              </DataGrid>
+              <WrapPanel Margin="0,4,0,12">
+                <Button Content="Add variant" Click="AddVariant_Click" />
+                <Button Content="Remove selected" Click="RemoveVariant_Click" />
+                <Button Content="Create product" Click="CreateProduct_Click" Background="#2459CF" Foreground="White" />
+                <Button Content="Save description template" Click="SaveTemplate_Click" />
+              </WrapPanel>
+              <WrapPanel>
+                <TextBox x:Name="TemplateSearchText" Width="240" Margin="4" />
+                <Button Content="Find templates" Click="SearchTemplates_Click" />
+              </WrapPanel>
+              <DataGrid x:Name="ProductTemplatesGrid" Height="100" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" SelectionChanged="SelectTemplate_SelectionChanged" HeadersVisibility="Column" GridLinesVisibility="Horizontal">
+                <DataGrid.Columns>
+                  <DataGridTextColumn Header="Template" Binding="{Binding Name}" Width="150" />
+                  <DataGridTextColumn Header="Category" Binding="{Binding Category}" Width="120" />
+                  <DataGridTextColumn Header="Description" Binding="{Binding Description}" Width="*" />
+                </DataGrid.Columns>
+              </DataGrid>
+              </StackPanel></Expander>
+              </StackPanel>
+              <StackPanel x:Name="StockList">
+              <TextBlock x:Name="CreatedBarcodes" Style="{StaticResource OptionalText}" Foreground="#2459CF" TextWrapping="Wrap" Margin="0,0,0,14" />
+
+              <WrapPanel Orientation="Horizontal" Margin="0,10,0,5">
+                <ComboBox x:Name="StockFilter" Width="120" SelectedIndex="0" SelectionChanged="FilterChanged" Margin="4"><ComboBoxItem>All stock</ComboBoxItem><ComboBoxItem>In stock</ComboBoxItem><ComboBoxItem>Low stock</ComboBoxItem><ComboBoxItem>Sold out</ComboBoxItem></ComboBox>
+                <TextBox x:Name="InventorySearchText" ToolTip="Search product, size, colour, category or barcode" KeyDown="SearchStockKey" AutomationProperties.Name="Search inventory" Width="225" Margin="4" />
+                <Button Content="Search" Foreground="White" Background="#2459CF" Click="SearchInventory_Click" />
+                <Button x:Name="Te244Button" Background="#2459CF" Foreground="White" Content="Print selected" Click="Te244_Click" />
+                <TextBlock x:Name="LabelSummary" Margin="8,0" VerticalAlignment="Center" Text="Select rows to print."/>
+              </WrapPanel>
+              <WrapPanel x:Name="StockPages">
+                <TextBlock x:Name="InventoryPageStatus" VerticalAlignment="Center" Margin="4,0,12,0" Foreground="#52697A" />
+                <Button Content="Previous" Click="PreviousInventoryPage_Click" />
+                <Button Content="Next" Click="NextInventoryPage_Click" />
+              </WrapPanel>
+              <DataGrid x:Name="InventoryGrid" PreviewMouseLeftButtonDown="StockPointerDown" PreviewKeyDown="StockKeyDown" IsSynchronizedWithCurrentItem="False" CanUserReorderColumns="False" SelectionChanged="LabelSelectionChanged" Height="330" RowHeight="36" AutoGenerateColumns="False" IsReadOnly="True" CanUserAddRows="False" SelectionMode="Extended" SelectionUnit="FullRow" HeadersVisibility="Column" GridLinesVisibility="Horizontal">
+                <DataGrid.Columns>
+                  <DataGridTemplateColumn x:Name="TickColumn" MinWidth="35" Width="35" Header="✓"><DataGridTemplateColumn.CellTemplate><DataTemplate>
+                    <Border Background="Transparent"><CheckBox IsHitTestVisible="False" Focusable="False" HorizontalAlignment="Center" AutomationProperties.Name="Select for labels" IsChecked="{Binding IsSelected,RelativeSource={RelativeSource AncestorType=DataGridRow},Mode=OneWay}"/></Border>
+                  </DataTemplate></DataGridTemplateColumn.CellTemplate></DataGridTemplateColumn>
+                  <DataGridTextColumn x:Name="AddedColumn" Header="Date added" Visibility="Collapsed" Binding="{Binding AddedAt}" MinWidth="118" Width="118"/>
+                  <DataGridTextColumn x:Name="LabelsColumn" Header="Labels" Binding="{Binding Received}" MinWidth="62" Width="62"/>
+                  <DataGridTextColumn Header="Product" MinWidth="143" Binding="{Binding Name}" Width="*" />
+                  <DataGridTextColumn Header="Size" Binding="{Binding Size}" MinWidth="48" Width="48" />
+                  <DataGridTextColumn Header="Colour" Binding="{Binding Colour}" MinWidth="65" Width="65" />
+                  <DataGridTextColumn x:Name="StockBarcodeColumn" Header="Barcode" Binding="{Binding Barcode}" MinWidth="105" Width="105" />
+                  <DataGridTextColumn x:Name="StockQtyColumn" Header="Qty" Binding="{Binding Quantity}" MinWidth="45" Width="45" />
+                  <DataGridTextColumn x:Name="StockCostColumn" Header="Cost" Binding="{Binding CostPrice}" MinWidth="64" Width="64" />
+                  <DataGridTextColumn x:Name="StockPriceColumn" Header="Price" Binding="{Binding SellingPrice}" MinWidth="64" Width="64" />
+                  <DataGridTextColumn x:Name="HistoryCostColumn" Header="At cost" Visibility="Collapsed" Binding="{Binding OriginalCost}" MinWidth="68" Width="68"/>
+                  <DataGridTextColumn x:Name="HistorySourceColumn" Header="Source" Visibility="Collapsed" Binding="{Binding Source}" MinWidth="105" Width="105"/>
+                  <DataGridTemplateColumn x:Name="StockActionColumn" Header="" MinWidth="77" Width="77">
+                    <DataGridTemplateColumn.CellTemplate><DataTemplate>
+                      <Button Click="StockAction_Click" Padding="6,2" Margin="0" MinHeight="25" Background="Transparent" BorderThickness="0">
+                        <Button.Style><Style TargetType="Button" BasedOn="{StaticResource {x:Type Button}}">
+                          <Setter Property="ToolTip" Value="Delete this size and colour"/>
+                          <Setter Property="AutomationProperties.Name" Value="Delete"/>
+                          <Setter Property="ContentTemplate"><Setter.Value><DataTemplate>
+                            <Path Stroke="#B12C41" StrokeThickness="1.65" StrokeLineJoin="Round" StrokeStartLineCap="Round" StrokeEndLineCap="Round" Data="M2,5 H18 M7,5 V2 H13 V5 M4,5 L5,19 H15 L16,5 M8,8 V16 M12,8 V16"/>
+                          </DataTemplate></Setter.Value></Setter>
+                          <Setter Property="Content" Value="Delete"/>
+                          <Style.Triggers>
+                            <DataTrigger Binding="{Binding InHistory}" Value="True"><Setter Property="ContentTemplate" Value="{x:Null}"/><Setter Property="Content" Value="Edit"/><Setter Property="ToolTip" Value="Edit entry"/><Setter Property="AutomationProperties.Name" Value="Edit"/></DataTrigger>
+                            <DataTrigger Binding="{Binding IsArchived}" Value="True"><Setter Property="ContentTemplate" Value="{x:Null}"/><Setter Property="Content" Value="Deleted"/><Setter Property="IsEnabled" Value="False"/><Setter Property="ToolTip" Value="{x:Null}"/></DataTrigger>
+                          </Style.Triggers>
+                        </Style></Button.Style>
+                      </Button>
+                    </DataTemplate></DataGridTemplateColumn.CellTemplate>
+                  </DataGridTemplateColumn>
+                </DataGrid.Columns>
+              </DataGrid>
+
+              <TextBlock x:Name="LabelPrinterStatus" Margin="4,0,4,8" Foreground="#435363" TextWrapping="Wrap" />
+              </StackPanel>
+              <StackPanel x:Name="StockTools" Visibility="Collapsed">
+                <TextBlock Text="Stock tools" FontSize="17" FontWeight="SemiBold"/>
+                <WrapPanel Margin="0,6,0,14">
+                  <Button Content="Add by barcode" Click="ReceiveMode_Click"/>
+                  <Button Content="Supplier invoice" Click="Invoice_Click"/>
+                  <Button Content="Stock correction" Click="Correction_Click"/>
+                </WrapPanel>
+                <TextBlock Text="Inventory filters" FontSize="17" FontWeight="SemiBold"/>
+                <WrapPanel Margin="0,6,0,14">
+                <Button Content="Low stock" Click="LowStock_Click" />
+
+                <Button Content="Archive selected" Click="ArchiveSelected_Click" />
+                <CheckBox x:Name="IncludeArchivedCheckBox" Content="Include archived" VerticalAlignment="Center" Margin="8,0" />
+                  <Button Content="Show inventory" Click="FilteredStock_Click"/>
+                </WrapPanel>
+                <TextBlock Text="Printer settings" FontSize="17" FontWeight="SemiBold"/>
+              <WrapPanel Margin="0,5,0,5">
+                <CheckBox x:Name="ManualCopies" Checked="CopiesChanged" Unchecked="CopiesChanged" Content="Set copies per row" VerticalAlignment="Center" Margin="4" />
+                <TextBox x:Name="LabelCountText" TextChanged="CopiesChanged" IsEnabled="{Binding IsChecked,ElementName=ManualCopies}" Text="1" Width="60" MaxLength="3" Margin="4" />
+                <CheckBox x:Name="IncludeCostCodeCheckBox" Content="Print admin cost code" IsChecked="True" VerticalAlignment="Center" Margin="8,0" />
+                <Button Content="Preview labels" Click="PreviewLabels_Click" />
+
+                <Button Content="Other print options" Click="PrintLabels_Click" />
+                <Button Content="Detect printers" Click="DetectPrinters_Click" />
+              </WrapPanel>
+              <StackPanel Visibility="Collapsed">
+              <WrapPanel>
+                <TextBox x:Name="ScannerTestBarcode" MaxLength="64" Width="260" KeyDown="ScannerTestBarcode_KeyDown" Margin="0,3,4,4" />
+                <Button Content="Check barcode" Click="CheckScannerBarcode_Click" />
+              </WrapPanel>
+              <TextBlock x:Name="ScannerTestStatus" Margin="4,0,4,8" Foreground="#435363" TextWrapping="Wrap" />
+
+              </StackPanel>
+              </StackPanel>
+              <StackPanel x:Name="CorrectionPane" Visibility="Collapsed" MaxWidth="460" HorizontalAlignment="Left">
+              <TextBlock Text="Barcode" Margin="0,6,0,0" /><TextBox x:Name="AdjustmentBarcode" MaxLength="64" Margin="0,3,0,5" />
+              <TextBlock Text="Quantity change (positive adds, negative removes)" /><TextBox x:Name="AdjustmentQuantity" MaxLength="12" Margin="0,3,0,5" />
+              <TextBlock Text="Reason" /><TextBox x:Name="AdjustmentReason" MaxLength="200" Margin="0,3,0,5" />
+              <TextBlock Text="New unit cost (optional)" /><TextBox x:Name="AdjustmentCost" MaxLength="15" Margin="0,3,0,5" />
+              <Button Content="Apply stock adjustment" Click="ApplyStockAdjustment_Click" HorizontalAlignment="Left" />
+            </StackPanel>
+            </StackPanel>
+          </ScrollViewer>
+        </Grid>
+      </Border>
+    </Grid>
+  </Grid>
+</Window>
+

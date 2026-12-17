@@ -1,0 +1,40 @@
+GARMENT MANAGER   /   WINDOWS 7 SP1   /   x86 TEST KIT
+
+Use a USB drive to copy the ZIP to the PC. Right-click the ZIP, choose
+Extract All and open the extracted folder. Keep all subfolders together.
+You do not need Antigravity, Codex, Python, Node or an internet connection.
+
+1. CHECK FIRST
+   Run 1-Check-PC.cmd as a normal Windows user. Allow a few minutes.
+   This runs sample transactions, backup and restart tests in a temporary
+   folder. It also records WPF initialization, peak test memory and timing
+   for 40 barcode lookups. No physical scanner input is needed for this step.
+   It does not install software, print labels or open your shop database.
+   The report is saved alongside this file as PC-check-....txt.
+   The same report includes Windows, CPU, memory, disks, .NET and printer
+   details. Review it for private device names before sharing.
+   If it says STOP or REVIEW, resolve the issue before installation.
+   Check Windows version with winver. Windows 7 requires Service Pack 1.
+   You need .NET Framework 4.8 and the matching x86 SQLite runtime.
+   The SQLite files are included. Windows updates and .NET are separate.
+
+2. INSTALL ONLY AFTER REVIEWING THE REPORT
+   For a new installation, open Desktop\tools. Right-click
+   install-update-garment-manager.cmd and choose Run as administrator.
+   Then run prepare-shop-data-folder.cmd as administrator. Have your
+   administrator add only authorized Windows accounts to GarmentManagerUsers.
+   Sign out and back in. Open GarmentManager.exe from the GarmentManager
+   folder under Program Files and create your administrator account.
+   For an existing installation, make a verified backup first and follow
+   Desktop\README.txt. Never switch an existing x64 installation to x86.
+
+3. CHECK BEFORE USING REAL STOCK
+   Use a separate test machine or disposable shop setup for trial sales.
+   Check the iBall scanner and TE244 with the actual 38 x 25 mm labels,
+   2 across, 4,000 per roll, 1-inch core. Check both columns and scan both
+   printed labels. Test disconnect and reconnect for each device.
+   Verify an offline sale, a return, a PC restart, saved stock and totals,
+   and a verified backup. The automated check cannot certify these steps.
+   Cloud and Android require a separately configured HTTPS service.
+
+Keep reports private. Review paths and device information before sharing.

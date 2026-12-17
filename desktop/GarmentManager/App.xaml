@@ -1,0 +1,10 @@
+<Application x:Class="GarmentManager.App" xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation" xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml" StartupUri="MainWindow.xaml">
+  <Application.Resources>
+    <SolidColorBrush x:Key="AccentBrush" Color="#245B8F" />
+    <Style TargetType="Button">
+      <Setter Property="Padding" Value="14,8" />
+      <Setter Property="Margin" Value="4" />
+      <Setter Property="MinHeight" Value="34" />
+    </Style>
+  </Application.Resources>
+</Application>

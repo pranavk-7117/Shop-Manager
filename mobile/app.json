@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "Garment Manager",
+    "slug": "garment-manager",
+    "version": "0.1.0",
+    "orientation": "portrait",
+    "userInterfaceStyle": "automatic",
+    "plugins": [
+      "./withReleaseSigning",
+      "expo-secure-store",
+      ["expo-image-picker", {
+        "photosPermission": "Allow Garment Manager to access photos for product entry.",
+        "cameraPermission": "Allow Garment Manager to take garment photos for product entry.",
+        "microphonePermission": false
+      }]
+    ],
+    "android": {
+      "package": "com.anonymous.garmentmanager",
+      "versionCode": 5,
+      "permissions": ["android.permission.CAMERA"]
+    }
+  }
+}

@@ -1,0 +1,8 @@
+# Send only the inputs required by the API image to the builder.
+**
+!Dockerfile
+!README.md
+!pyproject.toml
+!app/
+!app/*.py
+!app/schema.sql

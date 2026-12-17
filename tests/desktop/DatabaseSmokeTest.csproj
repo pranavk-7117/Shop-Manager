@@ -1,0 +1,50 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Project ToolsVersion="4.0" xmlns="http://schemas.microsoft.com/developer/msbuild/2003">
+  <PropertyGroup>
+    <Configuration Condition=" '$(Configuration)' == '' ">Debug</Configuration>
+    <Platform Condition=" '$(Platform)' == '' ">x86</Platform>
+    <ProjectGuid>{2A30D226-99AC-4F6B-9255-74F9124E57C7}</ProjectGuid>
+    <OutputType>Exe</OutputType>
+    <RootNamespace>GarmentManager.DatabaseSmokeTest</RootNamespace>
+    <AssemblyName>GarmentManager.DatabaseSmokeTest</AssemblyName>
+    <TargetFrameworkVersion>v4.8</TargetFrameworkVersion>
+    <TargetFrameworkProfile />
+    <FileAlignment>512</FileAlignment>
+    <WarningLevel>4</WarningLevel>
+    <LangVersion>5</LangVersion>
+  </PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|x86' "><PlatformTarget>x86</PlatformTarget><DebugSymbols>true</DebugSymbols><DebugType>full</DebugType><Optimize>false</Optimize><OutputPath>bin\x86\Debug\</OutputPath><DefineConstants>TRACE;GARMENT_MANAGER_TEST</DefineConstants></PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Debug|x64' "><PlatformTarget>x64</PlatformTarget><DebugSymbols>true</DebugSymbols><DebugType>full</DebugType><Optimize>false</Optimize><OutputPath>bin\x64\Debug\</OutputPath><DefineConstants>TRACE;GARMENT_MANAGER_TEST</DefineConstants></PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|x86' "><PlatformTarget>x86</PlatformTarget><DebugType>pdbonly</DebugType><Optimize>true</Optimize><OutputPath>bin\x86\Release\</OutputPath><DefineConstants>TRACE;GARMENT_MANAGER_TEST</DefineConstants></PropertyGroup>
+  <PropertyGroup Condition=" '$(Configuration)|$(Platform)' == 'Release|x64' "><PlatformTarget>x64</PlatformTarget><DebugType>pdbonly</DebugType><Optimize>true</Optimize><OutputPath>bin\x64\Release\</OutputPath><DefineConstants>TRACE;GARMENT_MANAGER_TEST</DefineConstants></PropertyGroup>
+  <ItemGroup><Reference Include="System"/><Reference Include="System.Core"/><Reference Include="System.Data"/><Reference Include="System.Security"/><Reference Include="System.Web.Extensions"/><Reference Include="System.Xaml"/><Reference Include="WindowsBase"/><Reference Include="PresentationCore"/><Reference Include="PresentationFramework"/><Reference Include="System.Printing"/><Reference Include="System.Data.SQLite"><HintPath>..\..\packages\System.Data.SQLite.2.0.4\lib\net471\System.Data.SQLite.dll</HintPath><Private>True</Private></Reference></ItemGroup>
+  <ItemGroup>
+    <Compile Include="Program.cs"/>
+    <Compile Include="..\..\desktop\GarmentManager\Data\AppLogger.cs"><Link>AppLogger.cs</Link></Compile>
+    <Compile Include="..\..\desktop\GarmentManager\Data\DatabaseInitializer.cs"><Link>DatabaseInitializer.cs</Link></Compile>
+    <Compile Include="..\..\desktop\GarmentManager\Data\DatabaseBackupService.cs"><Link>DatabaseBackupService.cs</Link></Compile>
+    <Compile Include="..\..\desktop\GarmentManager\Security\AuthModels.cs"><Link>AuthModels.cs</Link></Compile>
+    <Compile Include="..\..\desktop\GarmentManager\Security\PasswordHasher.cs"><Link>PasswordHasher.cs</Link></Compile>
+    <Compile Include="..\..\desktop\GarmentManager\Security\AuditWriter.cs"><Link>AuditWriter.cs</Link></Compile>
+    <Compile Include="..\..\desktop\GarmentManager\Security\AuthenticationService.cs"><Link>AuthenticationService.cs</Link></Compile>
+    <Compile Include="..\..\desktop\GarmentManager\Security\PermissionPolicy.cs"><Link>PermissionPolicy.cs</Link></Compile>
+    <Compile Include="..\..\desktop\GarmentManager\Security\UserService.cs"><Link>UserService.cs</Link></Compile>
+    <Compile Include="..\..\desktop\GarmentManager\Inventory\InventoryModels.cs"><Link>InventoryModels.cs</Link></Compile>
+    <Compile Include="..\..\desktop\GarmentManager\Inventory\ProductService.cs"><Link>ProductService.cs</Link></Compile>
+    <Compile Include="..\..\desktop\GarmentManager\Billing\BillingModels.cs"><Link>BillingModels.cs</Link></Compile>
+    <Compile Include="..\..\desktop\GarmentManager\Billing\ReturnModels.cs"><Link>ReturnModels.cs</Link></Compile>
+    <Compile Include="..\..\desktop\GarmentManager\Billing\ReturnService.cs"><Link>ReturnService.cs</Link></Compile>
+    <Compile Include="..\..\desktop\GarmentManager\Analytics\AnalyticsModels.cs"><Link>AnalyticsModels.cs</Link></Compile>
+    <Compile Include="..\..\desktop\GarmentManager\Analytics\AnalyticsService.cs"><Link>AnalyticsService.cs</Link></Compile>
+    <Compile Include="..\..\desktop\GarmentManager\Employees\EmployeeModels.cs"><Link>EmployeeModels.cs</Link></Compile>
+    <Compile Include="..\..\desktop\GarmentManager\Employees\EmployeeService.cs"><Link>EmployeeService.cs</Link></Compile>
+    <Compile Include="..\..\desktop\GarmentManager\Billing\BillingService.cs"><Link>BillingService.cs</Link></Compile>
+    <Compile Include="..\..\desktop\GarmentManager\Sync\OutboxService.cs"><Link>OutboxService.cs</Link></Compile>
+    <Compile Include="..\..\desktop\GarmentManager\Sync\CloudSyncClient.cs"><Link>CloudSyncClient.cs</Link></Compile>
+    <Compile Include="..\..\desktop\GarmentManager\Sync\CloudAccountService.cs"><Link>CloudAccountService.cs</Link></Compile>
+    <Compile Include="..\..\desktop\GarmentManager\Printing\LabelPrintService.cs"><Link>LabelPrintService.cs</Link></Compile>
+  </ItemGroup>
+  <ItemGroup Condition=" '$(Platform)' == 'x86' "><Content Include="..\..\native\sqlite\x86\e_sqlite3.dll"><Link>e_sqlite3.dll</Link><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content></ItemGroup>
+  <ItemGroup Condition=" '$(Platform)' == 'x64' "><Content Include="..\..\native\sqlite\x64\e_sqlite3.dll"><Link>e_sqlite3.dll</Link><CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory></Content></ItemGroup>
+  <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />
+</Project>
