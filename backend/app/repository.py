@@ -39,6 +39,13 @@ class PostgresRepository:
 
         return psycopg.connect(self._database_url)
 
+    def check_ready(self) -> None:
+        # Verify table access without fetching business data.
+        with self._connect() as conn:
+            conn.execute("""SELECT 1 FROM public.cloud_users, public.cloud_sessions,
+                public.cloud_login_throttles, public.cloud_sync_events,
+                public.cloud_audit_events LIMIT 0""")
+
     def ensure_schema(self) -> None:
         sql = Path(__file__).with_name("schema.sql").read_text(encoding="utf-8")
         checksum = hashlib.sha256(sql.encode("utf-8")).hexdigest()

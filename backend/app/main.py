@@ -49,6 +49,13 @@ def health() -> dict[str, str]:
     return {"status": "ok"}
 
 
+@app.get("/ready", tags=["operations"])
+def ready() -> dict[str, str]:
+    """Check database connectivity separately from process health."""
+    _repository().check_ready()
+    return {"status": "ready"}
+
+
 @app.post("/auth/login", tags=["authentication"])
 def login(body: LoginRequest, request: Request) -> dict[str, Any]:
     _require_https(request)

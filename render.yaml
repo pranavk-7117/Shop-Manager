@@ -1,0 +1,18 @@
+services:
+  - type: web
+    name: garment-manager-api
+    runtime: docker
+    plan: free
+    region: singapore
+    branch: main
+    rootDir: backend
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    healthCheckPath: /health
+    envVars:
+      - key: DATABASE_URL
+        sync: false
+      - key: SHOP_TIMEZONE
+        value: Asia/Kolkata
+      - key: TRUST_PROXY_TLS
+        value: "true"
